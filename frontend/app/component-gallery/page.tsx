@@ -103,6 +103,7 @@ import {
   DatePicker,
   NewPasswordFields,
   PasswordField,
+  TextareaWithCount,
 } from "@/common/components/forms";
 import { Toast } from "@/common/components/feedback";
 import { useNewPassword } from "@/common/hooks/useNewPassword";
@@ -988,6 +989,21 @@ function StepIndicatorDemo() {
 
 function TextareaDemo() {
   return <Textarea className="w-64" placeholder="Textarea" />;
+}
+
+function TextareaWithCountDemo() {
+  const [value, setValue] = useState("");
+  return (
+    <div className="w-80">
+      <TextareaWithCount
+        aria-label="Reason"
+        placeholder="Type your message here."
+        maxLength={30}
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+      />
+    </div>
+  );
 }
 
 function TabsDemo() {
@@ -1896,6 +1912,7 @@ const BASE_COMPONENTS: { name: string; Demo: () => ReactNode }[] = [
   { name: "Tabs", Demo: TabsDemo },
   { name: "Furniture category tabs", Demo: FurnitureCategoryTabsDemo },
   { name: "Textarea", Demo: TextareaDemo },
+  { name: "TextareaWithCount", Demo: TextareaWithCountDemo },
   { name: "ToggleGroup", Demo: ToggleGroupDemo },
   { name: "Tooltip", Demo: TooltipDemo },
 ];

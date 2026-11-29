@@ -117,6 +117,25 @@ describe("SchedulingDndContext", () => {
     expect(onMoveStop).not.toHaveBeenCalled();
   });
 
+  it("does nothing when dropped over a blocked day next to another day", () => {
+    const onMoveStop = jest.fn();
+    render(<Board onMoveStop={onMoveStop} />);
+
+    // The right edge of the blocked Tuesday, nearest Wednesday's column.
+    mouseDrag({ x: 415, y: 300 });
+
+    expect(onMoveStop).not.toHaveBeenCalled();
+  });
+
+  it("does nothing when dropped between columns", () => {
+    const onMoveStop = jest.fn();
+    render(<Board onMoveStop={onMoveStop} />);
+
+    mouseDrag({ x: 430, y: 300 });
+
+    expect(onMoveStop).not.toHaveBeenCalled();
+  });
+
   it("does nothing when a stop is dropped back on its own day", () => {
     const onMoveStop = jest.fn();
     render(<Board onMoveStop={onMoveStop} />);

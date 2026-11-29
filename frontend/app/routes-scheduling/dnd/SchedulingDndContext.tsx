@@ -77,11 +77,14 @@ export const dayKeyboardCoordinates: KeyboardCoordinateGetter = (
   };
 };
 
-/** Prefer the column under the pointer; fall back to the closest one. */
-const collisionDetection: CollisionDetection = (args) => {
-  const within = pointerWithin(args);
-  return within.length > 0 ? within : closestCenter(args);
-};
+/**
+ * Mouse and touch drop on the column under the pointer, and nowhere else: a
+ * drop over a blocked day (a disabled droppable) or the gaps between columns
+ * does nothing. Keyboard drags have no pointer, so they use the closest
+ * column to the moved card.
+ */
+const collisionDetection: CollisionDetection = (args) =>
+  args.pointerCoordinates ? pointerWithin(args) : closestCenter(args);
 
 const stopLabel = (data: unknown) =>
   (data as DragStopData | undefined)?.label ?? "stop";

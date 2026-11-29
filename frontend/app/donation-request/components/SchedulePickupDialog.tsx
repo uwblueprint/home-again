@@ -1,6 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
+import { startOfToday } from "date-fns";
 
 import {
   Dialog,
@@ -18,27 +19,9 @@ import {
   TextareaWithCount,
 } from "@/common/components/forms";
 import { Alert } from "@/common/components/ui/alert";
+import { parseIsoDate, toIsoDate } from "@/common/utils/DateUtils";
 
 const MAX_NOTE_LENGTH = 500;
-
-/** "yyyy-mm-dd" <-> local-midnight Date, so the picked day never shifts by TZ. */
-const toDate = (iso: string): Date | undefined => {
-  const match = /^(\d{4})-(\d{2})-(\d{2})$/.exec(iso);
-  return match
-    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
-    : undefined;
-};
-const toIsoDate = (date: Date): string =>
-  [
-    date.getFullYear(),
-    String(date.getMonth() + 1).padStart(2, "0"),
-    String(date.getDate()).padStart(2, "0"),
-  ].join("-");
-
-const startOfToday = () => {
-  const now = new Date();
-  return new Date(now.getFullYear(), now.getMonth(), now.getDate());
-};
 
 interface SchedulePickupDialogProps {
   open: boolean;
@@ -98,7 +81,7 @@ function SchedulePickupDialog({
           <FormField htmlFor="pickup-date" label="Date" required>
             <DatePicker
               id="pickup-date"
-              date={toDate(date)}
+              date={parseIsoDate(date)}
               onDateChange={(picked) =>
                 setDate(picked ? toIsoDate(picked) : "")
               }

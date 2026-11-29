@@ -22,3 +22,4 @@ export {
   type BoardStop,
   type WeekBoardDay,
 } from "./WeekBoard";
+export { MonthDayCell, type MonthDay } from "./MonthDayCell";

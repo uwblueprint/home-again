@@ -6,3 +6,5 @@ export {
   type StopType,
 } from "./StopCard";
 export { DayColumn } from "./DayColumn";
+export { DraggableStopCard } from "./DraggableStopCard";
+export { ToScheduleSidebar } from "./ToScheduleSidebar";

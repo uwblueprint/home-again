@@ -69,9 +69,9 @@ export function StockItemChip({
             ? `${stock} held`
             : `${stock} in stock`}
         {status === "held" ? (
-          <div className="inline-flex size-4 items-center">
+          <span className="inline-flex size-4 items-center">
             <CircleAlert aria-hidden="true" className="size-4" />
-          </div>
+          </span>
         ) : null}
       </span>
     </Badge>

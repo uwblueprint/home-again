@@ -30,3 +30,7 @@ export {
   type MonthCalendarBlock,
   type MonthCalendarSummary,
 } from "./MonthCalendar";
+export {
+  BlockAvailabilityDialog,
+  type BlockAvailabilityValues,
+} from "./BlockAvailabilityDialog";

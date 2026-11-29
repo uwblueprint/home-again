@@ -12,7 +12,6 @@ import {
   approveMax,
   heldCount,
   quantityOf,
-  rejectMax,
   type ItemReviewState,
   type ReviewRow,
 } from "./reviewState";
@@ -51,10 +50,9 @@ export function PendingItemRow({
             <button
               type="button"
               onClick={onToggleHeld}
-              disabled={heldBy.length === 0}
-              aria-expanded={heldBy.length > 0 ? state.heldOpen : undefined}
+              aria-expanded={state.heldOpen}
               aria-label={`${held} held by other referrals`}
-              className="cursor-pointer rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50 disabled:cursor-default"
+              className="cursor-pointer rounded-lg outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               <StockItemChip stock={held} variant="held" />
             </button>
@@ -68,7 +66,7 @@ export function PendingItemRow({
               aria-label={`Approve ${item.name}`}
               className="flex items-center gap-sm text-paragraph-small"
             >
-              <span className="text-foreground text-sm">Approve:</span>
+              <span className="text-foreground">Approve:</span>
               <SelectAndCombo
                 value={state.approve}
                 onChange={onApproveChange}
@@ -85,7 +83,6 @@ export function PendingItemRow({
             aria-pressed={state.rejectOpen}
             aria-label={`Reject ${item.name}`}
             onClick={onToggleReject}
-            className="border-none"
           >
             Reject...
           </Button>
@@ -96,7 +93,7 @@ export function PendingItemRow({
         <RejectQuantityPanel
           itemName={item.name}
           value={state.reject}
-          max={rejectMax(item)}
+          max={quantityOf(item)}
           onChange={onRejectChange}
           onCancel={onToggleReject}
         />
@@ -196,8 +193,7 @@ function HeldByPanel({ itemName, referrals, onClose }: HeldByPanelProps) {
                 •
               </span>
               <span className="shrink-0 text-muted-foreground">
-                {referral.units} {referral.units === 1 ? "unit" : "units"}{" "}
-                approved and unconfirmed
+                {referral.units} {referral.units === 1 ? "unit" : "units"} held
               </span>
             </li>
           ))}

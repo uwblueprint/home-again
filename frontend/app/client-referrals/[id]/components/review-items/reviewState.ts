@@ -1,7 +1,7 @@
 import type { ReviewItem, ReviewPendingItemsResult } from "./types";
 
 /** One line in the pending list: an item's units that are up for review. */
-export type ReviewRow = Pick<ReviewItem, "id" | "name" | "heldBy" | "held"> & {
+export type ReviewRow = Pick<ReviewItem, "id" | "name" | "heldBy"> & {
   unitIds: string[];
   stock: number;
 };
@@ -41,7 +41,6 @@ export function toPendingRow(item: ReviewItem, unapproved: boolean): ReviewRow {
     id: item.id,
     name: item.name,
     heldBy: item.heldBy,
-    held: item.held,
     unitIds: [...released, ...item.pendingUnitIds],
     stock: item.stock + released.length,
   };
@@ -70,21 +69,17 @@ export function quantityOf(row: ReviewRow) {
   return row.unitIds.length;
 }
 
-/** Units held by other referrals: the total of `heldBy`, else `held`. */
+/** Units held by other referrals: the total of `heldBy`. */
 export function heldCount(row: ReviewRow) {
-  return row.heldBy
-    ? row.heldBy.reduce((total, referral) => total + referral.units, 0)
-    : (row.held ?? 0);
+  return (row.heldBy ?? []).reduce(
+    (total, referral) => total + referral.units,
+    0
+  );
 }
 
 /** Can't approve more than is in stock, or more than isn't being rejected. */
 export function approveMax(row: ReviewRow, state: ItemReviewState) {
   return Math.max(0, Math.min(row.stock, quantityOf(row) - state.reject));
-}
-
-/** Every unit can be rejected: rejecting more takes units from approve. */
-export function rejectMax(row: ReviewRow) {
-  return quantityOf(row);
 }
 
 /** Sets the reject count, lowering approve if the two would exceed quantity. */
@@ -108,12 +103,27 @@ export function defaultItemState(row: ReviewRow): ItemReviewState {
   };
 }
 
-/** The line's current state, or its default if it hasn't been touched. */
+/**
+ * The line's current state, or its default if it hasn't been touched.
+ *
+ * A touched line is clamped to what the row allows now: if stock or the unit
+ * list changed after it was edited (e.g. a refetch while the dialog is open),
+ * the counts can't exceed the new limits.
+ */
 export function getItemState(
   row: ReviewRow,
   state: ReviewState
 ): ItemReviewState {
-  return state.items[row.id] ?? defaultItemState(row);
+  const stored = state.items[row.id];
+  if (!stored) return defaultItemState(row);
+
+  const reject = Math.min(stored.reject, quantityOf(row));
+  const approve = Math.min(
+    stored.approve,
+    approveMax(row, { ...stored, reject })
+  );
+  if (reject === stored.reject && approve === stored.approve) return stored;
+  return { ...stored, approve, reject };
 }
 
 /**

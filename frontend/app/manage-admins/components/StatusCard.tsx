@@ -2,6 +2,8 @@ import { ReactNode } from "react";
 import {
   AlertDialog,
   AlertDialogContent,
+  AlertDialogDescription,
+  AlertDialogFooter,
   AlertDialogTitle,
   Button,
 } from "@/common/components/ui";
@@ -11,6 +13,8 @@ type StatusCardProps = {
   title: string;
   message: ReactNode;
   buttonLabel?: string;
+  /** Replaces the default close button, e.g. Cancel + Confirm for a confirmation. */
+  actions?: ReactNode;
   open: boolean;
   onOpenChange: (open: boolean) => void;
 };
@@ -20,6 +24,7 @@ export function StatusCard({
   title,
   message,
   buttonLabel = "Close",
+  actions,
   open,
   onOpenChange,
 }: StatusCardProps) {
@@ -28,12 +33,18 @@ export function StatusCard({
       <AlertDialogContent className="items-center text-center sm:max-w-120">
         {icon}
         <AlertDialogTitle>{title}</AlertDialogTitle>
-        <div className="text-paragraph-small text-muted-foreground">
+        <AlertDialogDescription className="text-muted-foreground">
           {message}
-        </div>
-        <Button variant="secondary" onClick={() => onOpenChange(false)}>
-          {buttonLabel}
-        </Button>
+        </AlertDialogDescription>
+        {actions ? (
+          <AlertDialogFooter className="justify-center">
+            {actions}
+          </AlertDialogFooter>
+        ) : (
+          <Button variant="secondary" onClick={() => onOpenChange(false)}>
+            {buttonLabel}
+          </Button>
+        )}
       </AlertDialogContent>
     </AlertDialog>
   );

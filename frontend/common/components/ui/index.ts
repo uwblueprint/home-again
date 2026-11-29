@@ -47,6 +47,7 @@ export {
   CollapsiblePanel,
 } from "./collapsible";
 export { CopyButton } from "./copy-button";
+export { DropZone, dropZoneVariants, type DropZoneProps } from "./drop-zone";
 export {
   Dialog,
   DialogPortal,

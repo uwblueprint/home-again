@@ -5,3 +5,5 @@ export {
   type StopItem,
   type StopType,
 } from "./StopCard";
+export { DraggableStopCard } from "./DraggableStopCard";
+export { ToScheduleSidebar } from "./ToScheduleSidebar";

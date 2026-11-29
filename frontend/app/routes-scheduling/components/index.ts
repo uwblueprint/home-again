@@ -7,4 +7,5 @@ export {
 } from "./StopCard";
 export { DayColumn } from "./DayColumn";
 export { DraggableStopCard } from "./DraggableStopCard";
+export { MoveStopDialog } from "./MoveStopDialog";
 export { ToScheduleSidebar } from "./ToScheduleSidebar";

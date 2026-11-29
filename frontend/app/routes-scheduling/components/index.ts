@@ -5,3 +5,4 @@ export {
   type StopItem,
   type StopType,
 } from "./StopCard";
+export { DayColumn } from "./DayColumn";

@@ -16,3 +16,9 @@ export { DayPill, WeekStrip, type WeekStripDay } from "./WeekStrip";
 export { DayColumn } from "./DayColumn";
 export { DraggableStopCard } from "./DraggableStopCard";
 export { ToScheduleSidebar } from "./ToScheduleSidebar";
+export {
+  ScheduleDndProvider,
+  WeekBoard,
+  type BoardStop,
+  type WeekBoardDay,
+} from "./WeekBoard";

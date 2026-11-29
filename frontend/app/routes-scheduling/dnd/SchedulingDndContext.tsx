@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, type ReactNode } from "react";
+import { useId, useState, type ReactNode } from "react";
 import {
   DndContext,
   DragOverlay,
@@ -125,6 +125,9 @@ export function SchedulingDndContext({
   renderOverlay,
 }: SchedulingDndContextProps) {
   const [activeId, setActiveId] = useState<string | null>(null);
+  // dnd-kit's own ids come from a global counter, so the server and client
+  // render different aria-describedby values. A React id keeps them in step.
+  const contextId = useId();
 
   const sensors = useSensors(
     // A few pixels of movement before a drag starts, so clicks still work.
@@ -149,6 +152,7 @@ export function SchedulingDndContext({
 
   return (
     <DndContext
+      id={contextId}
       sensors={sensors}
       collisionDetection={collisionDetection}
       accessibility={{ announcements }}

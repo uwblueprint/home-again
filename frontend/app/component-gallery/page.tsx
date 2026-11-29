@@ -51,6 +51,7 @@ import {
   CollapsiblePanel,
   CollapsibleTrigger,
   CopyButton,
+  DropZone,
   Dialog,
   DialogBody,
   DialogClose,
@@ -710,6 +711,34 @@ function ReviewPendingItemsDialogDemo() {
           onConfirm={(result) => console.log("Review confirmed", result)}
         />
       ))}
+    </div>
+  );
+}
+
+function DropZoneDemo() {
+  const [isActive, setIsActive] = useState(false);
+  return (
+    <div className="flex w-full max-w-2xl flex-wrap gap-md">
+      <div className="w-60">
+        <DropZone
+          isActive={isActive}
+          onDragEnter={() => setIsActive(true)}
+          onDragLeave={() => setIsActive(false)}
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={(event) => {
+            event.preventDefault();
+            setIsActive(false);
+          }}
+        >
+          Drag and drop to schedule
+        </DropZone>
+      </div>
+      <div className="w-60">
+        <DropZone isActive>Drag over (active)</DropZone>
+      </div>
+      <div className="w-60">
+        <DropZone onClick={() => undefined}>Add a stop</DropZone>
+      </div>
     </div>
   );
 }
@@ -1885,6 +1914,7 @@ const BASE_COMPONENTS: { name: string; Demo: () => ReactNode }[] = [
   { name: "CopyButton", Demo: CopyButtonDemo },
   { name: "Dialog", Demo: DialogDemo },
   { name: "Dropdown", Demo: DropdownMenuDemo },
+  { name: "DropZone", Demo: DropZoneDemo },
   { name: "Input", Demo: InputDemo },
   { name: "Label", Demo: LabelDemo },
   { name: "Select", Demo: SelectDemo },

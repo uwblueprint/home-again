@@ -37,6 +37,7 @@ import {
   AvatarFallback,
   AvatarImage,
   Badge,
+  CountBadge,
   BreadcrumbItem,
   BreadcrumbNumber,
   BreadcrumbLabel,
@@ -228,6 +229,18 @@ function AvatarDemo() {
 
 function BadgeDemo() {
   return <Badge variant="outline">Sample badge</Badge>;
+}
+
+function CountBadgeDemo() {
+  return (
+    <div className="flex items-center gap-md">
+      <CountBadge count={4} />
+      <CountBadge count={12} />
+      <CountBadge count={0} />
+      <CountBadge count={4} selected />
+      <CountBadge count={0} blocked />
+    </div>
+  );
 }
 
 function StockItemChipDemo() {
@@ -1875,6 +1888,7 @@ const BASE_COMPONENTS: { name: string; Demo: () => ReactNode }[] = [
   { name: "Alert", Demo: AlertDemo },
   { name: "Avatar", Demo: AvatarDemo },
   { name: "Badge", Demo: BadgeDemo },
+  { name: "CountBadge", Demo: CountBadgeDemo },
   { name: "StockItemChip", Demo: StockItemChipDemo },
   { name: "StatusLabels", Demo: StatusLabelsDemo },
   { name: "Breadcrumb", Demo: BreadcrumbDemo },

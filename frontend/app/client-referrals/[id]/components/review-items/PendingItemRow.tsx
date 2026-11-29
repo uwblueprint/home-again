@@ -68,12 +68,13 @@ export function PendingItemRow({
               aria-label={`Approve ${item.name}`}
               className="flex items-center gap-sm text-paragraph-small"
             >
-              <span className="text-foreground">Approve:</span>
+              <span className="text-foreground text-sm">Approve:</span>
               <SelectAndCombo
                 value={state.approve}
                 onChange={onApproveChange}
                 min={0}
                 max={approveMax(item, state)}
+                className="rounded-lg!"
               />
             </div>
           ) : null}
@@ -84,8 +85,9 @@ export function PendingItemRow({
             aria-pressed={state.rejectOpen}
             aria-label={`Reject ${item.name}`}
             onClick={onToggleReject}
+            className="border-none"
           >
-            Reject…
+            Reject...
           </Button>
         </div>
       </div>
@@ -133,7 +135,13 @@ function RejectQuantityPanel({
       className="flex flex-wrap items-center gap-x-md gap-y-xs rounded-lg bg-(--brand-purples-50) px-sm py-xs text-paragraph-small"
     >
       <span className="text-foreground">Reject quantity:</span>
-      <SelectAndCombo value={value} onChange={onChange} min={1} max={max} />
+      <SelectAndCombo
+        value={value}
+        onChange={onChange}
+        min={1}
+        max={max}
+        className="rounded-lg!"
+      />
       <span className="text-muted-foreground">
         Remaining items will stay pending
       </span>
@@ -158,44 +166,52 @@ type HeldByPanelProps = {
 
 function HeldByPanel({ itemName, referrals, onClose }: HeldByPanelProps) {
   return (
-    <div className="flex items-end gap-md rounded-lg bg-orange-50 px-sm py-xs text-paragraph-small">
-      <ul
-        aria-label={`Referrals holding ${itemName}`}
-        className="flex max-h-32 min-w-0 flex-1 flex-col gap-xs overflow-y-auto"
-      >
-        {referrals.map((referral) => (
-          <li
-            key={referral.referralId}
-            className="flex min-w-0 items-center gap-sm py-1"
-          >
-            <Link
-              href={REFERRAL_REQUEST(referral.referralId)}
-              target="_blank"
-              rel="noopener noreferrer"
-              aria-label={`Open ${referral.clientName}'s referral in a new tab`}
-              className="shrink-0 text-muted-foreground hover:text-foreground"
+    <div className="max-h-32 overflow-y-auto rounded-lg bg-orange-50 px-sm py-xs text-paragraph-small">
+      <div className="flex items-start gap-md">
+        <ul
+          aria-label={`Referrals holding ${itemName}`}
+          className="flex min-w-0 flex-1 flex-col gap-xs"
+        >
+          {referrals.map((referral) => (
+            <li
+              key={referral.referralId}
+              className="flex min-w-0 items-center gap-sm py-1"
             >
-              <SquareArrowOutUpRight aria-hidden="true" className="size-4" />
-            </Link>
-            <span className="shrink-0 text-foreground">
-              {referral.clientName}
-            </span>
-            <span className="truncate text-muted-foreground">
-              {referral.referralId}
-            </span>
-            <span aria-hidden="true" className="text-muted-foreground">
-              •
-            </span>
-            <span className="shrink-0 text-muted-foreground">
-              {referral.units} {referral.units === 1 ? "unit" : "units"}{" "}
-              approved and unconfirmed
-            </span>
-          </li>
-        ))}
-      </ul>
-      <Button type="button" variant="outline" size="xs" onClick={onClose}>
-        Close
-      </Button>
+              <Link
+                href={REFERRAL_REQUEST(referral.referralId)}
+                target="_blank"
+                rel="noopener noreferrer"
+                aria-label={`Open ${referral.clientName}'s referral in a new tab`}
+                className="shrink-0 text-muted-foreground hover:text-foreground"
+              >
+                <SquareArrowOutUpRight aria-hidden="true" className="size-4" />
+              </Link>
+              <span className="shrink-0 text-foreground">
+                {referral.clientName}
+              </span>
+              <span className="truncate text-muted-foreground">
+                {referral.referralId}
+              </span>
+              <span aria-hidden="true" className="text-muted-foreground">
+                •
+              </span>
+              <span className="shrink-0 text-muted-foreground">
+                {referral.units} {referral.units === 1 ? "unit" : "units"}{" "}
+                approved and unconfirmed
+              </span>
+            </li>
+          ))}
+        </ul>
+        <Button
+          type="button"
+          variant="outline"
+          size="xs"
+          className="sticky bottom-0 self-end bg-orange-50"
+          onClick={onClose}
+        >
+          Close
+        </Button>
+      </div>
     </div>
   );
 }

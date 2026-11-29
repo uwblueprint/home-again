@@ -24,7 +24,11 @@ import {
   SidebarRoutesAndSchedulingIcon,
 } from "@/common/components/ui/sidebar-icons";
 import { SidebarNavShell } from "@/common/components/ui/sidebar-nav-shell";
-import { REFERRAL_REQUESTS } from "@/common/constants/Routes";
+import {
+  ADMIN_DONORS,
+  DONATION_REQUESTS,
+  REFERRAL_REQUESTS,
+} from "@/common/constants/Routes";
 
 export type AdminSidebarActiveItem =
   | "home"
@@ -52,6 +56,7 @@ const ADMIN_NAV_ITEMS: {
   >;
   label: string;
   icon: SidebarIconComponent;
+  href?: string;
 }[] = [
   {
     id: "routes-and-scheduling",
@@ -59,7 +64,12 @@ const ADMIN_NAV_ITEMS: {
     icon: SidebarRoutesAndSchedulingIcon,
   },
   { id: "agencies", label: "Agencies", icon: SidebarAgenciesIcon },
-  { id: "donors", label: "Donors", icon: SidebarPeopleIcon },
+  {
+    id: "donors",
+    label: "Donors",
+    icon: SidebarPeopleIcon,
+    href: ADMIN_DONORS,
+  },
   { id: "furniture", label: "Furniture", icon: SidebarFurnitureIcon },
   { id: "reports", label: "Reports", icon: SidebarReportsIcon },
   {
@@ -129,6 +139,7 @@ function AdminSidebar({
             <SidebarMenuSubItem>
               <SidebarMenuSubButton
                 isActive={activeItem === "donation-requests"}
+                render={<Link href={DONATION_REQUESTS} />}
               >
                 <span>Donation Requests</span>
               </SidebarMenuSubButton>
@@ -136,9 +147,13 @@ function AdminSidebar({
           </SidebarMenuSub>
         ) : null}
       </SidebarMenuItem>
-      {ADMIN_NAV_ITEMS.map(({ id, label, icon: Icon }) => (
+      {ADMIN_NAV_ITEMS.map(({ id, label, icon: Icon, href }) => (
         <SidebarMenuItem key={id}>
-          <SidebarMenuButton isActive={activeItem === id} tooltip={label}>
+          <SidebarMenuButton
+            isActive={activeItem === id}
+            tooltip={label}
+            render={href ? <Link href={href} /> : undefined}
+          >
             <Icon />
             <span>{label}</span>
           </SidebarMenuButton>

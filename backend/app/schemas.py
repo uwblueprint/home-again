@@ -130,8 +130,18 @@ class AgentBase(BaseModel):
     is_admin: bool = False
 
 
+def _strip_agent_email(value: Optional[str]) -> str:
+    # Only runs when email is sent, so None here is an explicit null.
+    email = (value or "").strip()
+    if not email:
+        raise ValueError("Email is required.")
+    return email
+
+
 class AgentCreate(AgentBase):
     supabase_user_id: Optional[str] = None
+
+    _strip_email = field_validator("email")(_strip_agent_email)
 
 
 class AgentUpdate(BaseModel):
@@ -142,6 +152,8 @@ class AgentUpdate(BaseModel):
     agency_id: Optional[str] = None
     is_admin: Optional[bool] = None
     supabase_user_id: Optional[str] = None
+
+    _strip_email = field_validator("email")(_strip_agent_email)
 
 
 class Agent(AgentBase):
@@ -163,8 +175,25 @@ class DonorBase(BaseModel):
     phone: str
 
 
+def _normalize_donor_email(value: Optional[str]) -> Optional[str]:
+    """Email identifies a donor, so store it trimmed and lowercased."""
+    if value is None:
+        return None
+    email = value.strip().lower()
+    if not email:
+        raise ValueError("Email is required.")
+    return email
+
+
 class DonorCreate(DonorBase):
-    pass
+    # Public (the donate form), so enforce the column sizes here: longer
+    # values would be a database error (500) instead of a 422.
+    first_name: str = Field(min_length=1, max_length=100)
+    last_name: str = Field(min_length=1, max_length=100)
+    email: str = Field(max_length=255)
+    phone: str = Field(min_length=1, max_length=20)
+
+    _normalize_email = field_validator("email")(_normalize_donor_email)
 
 
 class DonorUpdate(BaseModel):
@@ -172,6 +201,16 @@ class DonorUpdate(BaseModel):
     last_name: Optional[str] = None
     email: Optional[str] = None
     phone: Optional[str] = None
+
+    _normalize_email = field_validator("email")(_normalize_donor_email)
+
+
+class DonorRef(BaseModel):
+    """Only a donor's id: what the public donate form gets back."""
+
+    id: str
+
+    model_config = ConfigDict(from_attributes=True)
 
 
 class Donor(DonorBase):

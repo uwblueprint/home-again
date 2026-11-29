@@ -23,12 +23,14 @@ import type {
   CreateClientInput,
   CreateDonorInput,
   CreateReferralInput,
+  DonationDetail,
   Donor,
   DonorListItem,
   Furniture,
   Referral,
   UpdateAgencyInput,
   UpdateClientInput,
+  UpdateDonorInput,
 } from "@/common/types";
 
 /**
@@ -100,7 +102,69 @@ export function useDonor(donorId?: string | null) {
 }
 
 /**
- * Create a new donor
+ * Update a donor's contact details
+ *
+ * Caches the saved donor before resolving, so its view shows the new values
+ * as soon as the save completes.
+ */
+export function useUpdateDonor(donorId: string) {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (payload: UpdateDonorInput) => {
+      const response = await apiClient.put<Donor>(
+        `/donors/${donorId}`,
+        payload
+      );
+      return response.data;
+    },
+    onSuccess: (donor) => {
+      queryClient.setQueryData(["donor", donorId], donor);
+      queryClient.invalidateQueries({ queryKey: ["donors"] });
+    },
+  });
+}
+
+/**
+ * Fetch a donor's donations, newest first, each with its items and review
+ * status
+ */
+export function useDonorDonations(donorId?: string | null) {
+  return useQuery({
+    queryKey: ["donor", donorId, "donations"],
+    queryFn: async () => {
+      if (!donorId) throw new Error("Donor ID is required");
+      const response = await apiClient.get<DonationDetail[]>(
+        `/donors/${donorId}/donations`
+      );
+      return response.data;
+    },
+    enabled: Boolean(donorId),
+    staleTime: 1000 * 60 * 5,
+  });
+}
+
+/**
+ * Fetch a donation with its donor, items and pickup, for the review screen
+ */
+export function useDonationDetail(donationId?: string | null) {
+  return useQuery({
+    queryKey: ["donation", donationId, "detail"],
+    queryFn: async () => {
+      if (!donationId) throw new Error("Donation ID is required");
+      const response = await apiClient.get<DonationDetail>(
+        `/donations/${donationId}/detail`
+      );
+      return response.data;
+    },
+    enabled: Boolean(donationId),
+    staleTime: 1000 * 60 * 5,
+  });
+}
+
+/**
+ * Create a donor, or get the existing one with the same email. Public: the
+ * donate form calls it before login, so it returns only the donor's id.
  *
  * Automatically invalidates the donors query cache after success.
  */
@@ -109,7 +173,10 @@ export function useCreateDonor() {
 
   return useMutation({
     mutationFn: async (payload: CreateDonorInput) => {
-      const response = await apiClient.post<Donor>("/donors", payload);
+      const response = await apiClient.post<Pick<Donor, "id">>(
+        "/donors",
+        payload
+      );
       return response.data;
     },
     onSuccess: () => {

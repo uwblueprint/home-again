@@ -11,3 +11,4 @@ export {
   weekRangeLabel,
   type ScheduleView,
 } from "./ScheduleHeader";
+export { MoveStopDialog } from "./MoveStopDialog";

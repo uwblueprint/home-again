@@ -12,8 +12,11 @@ import {
   DialogTitle,
 } from "@/common/components/ui/dialog";
 import { Button } from "@/common/components/ui/button";
-import { DatePicker, FormField } from "@/common/components/forms";
-import { Textarea } from "@/common/components/ui/textarea";
+import {
+  DatePicker,
+  FormField,
+  TextareaWithCount,
+} from "@/common/components/forms";
 import { Alert } from "@/common/components/ui/alert";
 
 const MAX_NOTE_LENGTH = 500;
@@ -104,16 +107,13 @@ function SchedulePickupDialog({
           </FormField>
 
           <FormField htmlFor="pickup-note" label="Add a note">
-            <Textarea
+            <TextareaWithCount
               id="pickup-note"
               placeholder="Add any details for this pickup."
               value={note}
               maxLength={MAX_NOTE_LENGTH}
               onChange={(event) => setNote(event.target.value)}
             />
-            <p className="self-end text-paragraph-mini text-muted-foreground">
-              {note.length}/{MAX_NOTE_LENGTH} Characters
-            </p>
           </FormField>
         </DialogBody>
         <DialogFooter>

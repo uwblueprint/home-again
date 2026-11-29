@@ -15,6 +15,10 @@ export { Header } from "./Header";
 export { Footer } from "./Footer";
 export { DatePicker } from "./DatePicker";
 export {
+  TextareaWithCount,
+  type TextareaWithCountProps,
+} from "./TextareaWithCount";
+export {
   PasswordField,
   PasswordStatusMessage,
   type PasswordFieldProps,

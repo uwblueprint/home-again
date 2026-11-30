@@ -13,4 +13,8 @@ export { InviteDeletedCard } from "./InviteDeletedCard";
 export { AdminInviteCard } from "./AdminInviteCard";
 export { AdminDeletedCard } from "./AdminDeletedCard";
 export { RoleChangeCard } from "./RoleChangeCard";
+export {
+  ChangeRoleDialog,
+  type ChangeRoleDialogProps,
+} from "./ChangeRoleDialog";
 export * from "./types";

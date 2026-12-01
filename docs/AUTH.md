@@ -89,6 +89,17 @@ For access or table errors, check that the credentials belong to the intended pr
 
 New Auth users are marked email-confirmed, but the script sets no password and sends no invitation. Initial access requires a separately configured sign-in or password setup flow. The `admins` row identifies HAFB staff in application data; the script does not implement application login or authorization checks, or give the staff user the service role key.
 
+## Invite and recovery email templates
+
+Hand-coded email-safe HTML for Supabase Auth lives in [`supabase/templates/`](../supabase/templates/):
+
+- `invite.html` — Create Account CTA; copy branches on `{{ .Data.role }}` (`agent` / `staff`) and uses `{{ .Data.agency_name }}`
+- `recovery.html` — Reset Password CTA
+
+Buttons point at `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=…&next=/set-password` (not a `supabase.co` verify URL). The logo is the PNG at `frontend/public/email/hafb-logo.png`, referenced as `{{ .SiteURL }}/email/hafb-logo.png`.
+
+Push subjects + HTML to a project (typically **hafb-dev**) with [`scripts/push_email_templates.py`](../scripts/push_email_templates.py). See [`supabase/templates/README.md`](../supabase/templates/README.md) for env vars (`SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`).
+
 ### API references
 
 The script calls the HTTP APIs directly to avoid introducing a Supabase Python SDK dependency.

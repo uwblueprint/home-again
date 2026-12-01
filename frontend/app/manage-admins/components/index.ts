@@ -21,14 +21,10 @@ export {
 } from "./InvitedAdminsTableColumns";
 export { MOCK_ACTIVE_ADMINS, MOCK_INVITED_ADMINS } from "./mockAdmins";
 export { NewAdminButton } from "./NewAdminButton";
-export { type AdminRole, ADMIN_ROLE_LABELS } from "./types";
+export {
   DeleteAdminDialog,
   type DeleteAdminDialogProps,
 } from "./DeleteAdminDialog";
-export {
-  InviteActionsMenu,
-  type InviteActionsMenuProps,
-} from "./InviteActionsMenu";
 
 export { StatusCard } from "./StatusCard";
 export { InviteResentCard } from "./InviteResentCard";

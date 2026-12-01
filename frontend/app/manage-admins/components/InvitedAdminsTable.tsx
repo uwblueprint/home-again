@@ -1,3 +1,5 @@
+"use client";
+
 import { useMemo } from "react";
 
 import { DataTable } from "@/common/components/data-display";

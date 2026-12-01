@@ -39,7 +39,7 @@ export function compareInvitedAdmins(
 }
 
 function expiresInText(hoursLeft: number) {
-  const hours = Math.max(hoursLeft, 0);
+  const hours = Math.max(Math.ceil(hoursLeft), 0);
   return `${hours} hour${hours === 1 ? "" : "s"}`;
 }
 

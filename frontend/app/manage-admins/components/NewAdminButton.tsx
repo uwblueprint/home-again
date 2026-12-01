@@ -1,3 +1,5 @@
+"use client";
+
 import { UserPlus } from "lucide-react";
 
 import { Button } from "@/common/components/ui/button";

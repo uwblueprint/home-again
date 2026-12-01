@@ -1,3 +1,5 @@
+"use client";
+
 import { DataTable } from "@/common/components/data-display";
 import {
   activeAdminColumns,
@@ -21,7 +23,7 @@ export function ActiveAdminsTable({
       data={data}
       loading={loading}
       error={error}
-      searchPlaceholder="Search admin by name or email"
+      searchPlaceholder="Search"
       emptyStateMessage="No admins found"
       testId="active-admins-data-table"
     />

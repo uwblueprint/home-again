@@ -141,6 +141,12 @@ import {
   type DonorListRow,
 } from "@/app/admin-donors/components";
 import {
+  AdminsTable,
+  InviteActionsMenu,
+  MOCK_ACTIVE_ADMINS,
+  MOCK_INVITED_ADMINS,
+} from "@/app/manage-admins/components";
+import {
   ReviewPendingItemsDialog,
   type HeldByReferral,
   type ReviewItem,
@@ -593,6 +599,11 @@ function RejectItemDialogDemo() {
       item={SAMPLE_DONATION_ITEM}
     />
   );
+}
+
+function InviteActionsMenuDemo() {
+  const noop = () => {};
+  return <InviteActionsMenu onResend={noop} onCancel={noop} />;
 }
 
 function RowActionsMenuDemo() {
@@ -1524,6 +1535,15 @@ function makeDonorRows(): DonorListRow[] {
   });
 }
 
+function AdminsTableDemo() {
+  return (
+    <AdminsTable
+      activeAdmins={MOCK_ACTIVE_ADMINS}
+      invitedAdmins={MOCK_INVITED_ADMINS}
+    />
+  );
+}
+
 function DonorsTableDemo() {
   const [data] = useState(makeDonorRows);
   const [selectedRow, setSelectedRow] = useState<DonorListRow | null>(null);
@@ -1911,6 +1931,7 @@ const COMPOSED_COMPONENTS: {
   { name: "RejectItemDialog", Demo: RejectItemDialogDemo },
   { name: "ReviewPendingItemsDialog", Demo: ReviewPendingItemsDialogDemo },
   { name: "RequestedItemCard", Demo: RequestedItemCardDemo },
+  { name: "InviteActionsMenu", Demo: InviteActionsMenuDemo },
   { name: "RowActionsMenu", Demo: RowActionsMenuDemo },
   { name: "SelectAndCombo", Demo: SelectAndComboDemo },
   { name: "DatePicker", Demo: DatePickerDemo },
@@ -1921,6 +1942,7 @@ const COMPOSED_COMPONENTS: {
   { name: "Form breadcrumb", Demo: FormBreadcrumbDemo },
   { name: "DataTable", Demo: DataTableDemo, fullWidth: true },
   { name: "DonorsTable", Demo: DonorsTableDemo, fullWidth: true },
+  { name: "AdminsTable (temp)", Demo: AdminsTableDemo, fullWidth: true },
   { name: "BigToggleButton", Demo: BigToggleButtonDemo },
   { name: "PhotoStrip + Lightbox", Demo: PhotoStripDemo },
   { name: "AdminHeader", Demo: AdminHeaderDemo },

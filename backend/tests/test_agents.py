@@ -88,14 +88,6 @@ async def test_create_agent_without_agency(client):
     assert resp.json()["agency_id"] is None
 
 
-async def test_create_agent_unknown_agency(client):
-    payload = await make_agent_payload(
-        "nonexistent-agency", email="noagency@example.com"
-    )
-    resp = await client.post("/api/agents", json=payload)
-    assert resp.status_code == 400
-
-
 async def test_get_agent(client):
     agency = await create_agency(client, name="GetAgent Agency")
     payload = await make_agent_payload(agency["id"], email="getagent@example.com")

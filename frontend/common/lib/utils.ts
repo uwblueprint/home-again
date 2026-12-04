@@ -18,6 +18,7 @@ const twMerge = extendTailwindMerge({
             "paragraph-regular",
             "paragraph-small",
             "paragraph-mini",
+            "paragraph-micro",
             "caption",
           ],
         },

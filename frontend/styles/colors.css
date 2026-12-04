@@ -95,6 +95,7 @@
     --raw-colors-neutral-800: oklch(0.269 0 0);
     --raw-colors-neutral-900: oklch(0.205 0 0);
     --raw-colors-neutral-950: oklch(0.145 0 0);
+    --raw-colors-pink-100: oklch(0.948 0.028 342.3); /* #FCE7F3 */
     --raw-colors-red-300: oklch(0.808 0.103 19.6);
     --raw-colors-red-400: oklch(0.711 0.166 22.2);
     --raw-colors-red-50: oklch(0.971 0.013 17.4);

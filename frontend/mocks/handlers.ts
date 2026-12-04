@@ -7,6 +7,7 @@ import { donorsHandlers } from "./handlers/donors";
 import { furnitureHandlers } from "./handlers/furniture";
 import { referralsHandlers } from "./handlers/referrals";
 import { routesHandlers } from "./handlers/routes";
+import { schedulingHandlers } from "./handlers/scheduling";
 
 const MOCK_API_URL = process.env.NEXT_PUBLIC_API_URL;
 
@@ -24,5 +25,6 @@ export const handlers = [
   ...furnitureHandlers,
   ...referralsHandlers,
   ...routesHandlers,
+  ...schedulingHandlers,
   fallbackHandler,
 ];

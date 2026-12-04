@@ -23,7 +23,7 @@ const badgeVariants = cva(
         tag: "h-auto bg-muted px-sm py-1 text-paragraph-small font-medium text-secondary-foreground",
         // Fixed circle so 1- and 2-digit counts are the same size.
         count:
-          "size-6 rounded-full px-0 py-0 text-[10px] tabular-nums bg-(--brand-purples-100) text-primary",
+          "size-6 rounded-full px-0 py-0 text-paragraph-micro tabular-nums bg-(--raw-colors-pink-100) text-primary",
       },
     },
     defaultVariants: {
@@ -80,13 +80,20 @@ function CountBadge({
   ...props
 }: CountBadgeProps) {
   if (blocked) {
+    // Same 24px footprint as a count so a blocked day doesn't shift the row.
     return (
-      <BanIcon
+      <span
         data-slot="count-badge"
         role="img"
         aria-label="Blocked"
-        className={cn("size-4 shrink-0 text-muted-foreground", className)}
-      />
+        className={cn(
+          "inline-flex size-6 shrink-0 items-center justify-center text-muted-foreground",
+          className
+        )}
+        {...props}
+      >
+        <BanIcon aria-hidden className="size-4" />
+      </span>
     );
   }
 

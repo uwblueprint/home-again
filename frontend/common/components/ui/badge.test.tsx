@@ -7,14 +7,14 @@ describe("CountBadge", () => {
   it("shows the count in the pink default state", () => {
     render(<CountBadge count={4} />);
     const badge = screen.getByText("4");
-    expect(badge).toHaveClass("bg-(--brand-purples-100)", "text-primary");
+    expect(badge).toHaveClass("bg-(--raw-colors-pink-100)", "text-primary");
   });
 
   it("turns grey at zero", () => {
     render(<CountBadge count={0} />);
     const badge = screen.getByText("0");
     expect(badge).toHaveClass("bg-secondary", "text-muted-foreground");
-    expect(badge).not.toHaveClass("bg-(--brand-purples-100)");
+    expect(badge).not.toHaveClass("bg-(--raw-colors-pink-100)");
   });
 
   it("fills when selected", () => {
@@ -44,5 +44,21 @@ describe("CountBadge", () => {
     render(<CountBadge count={4} blocked />);
     expect(screen.getByRole("img", { name: "Blocked" })).toBeInTheDocument();
     expect(screen.queryByText("4")).not.toBeInTheDocument();
+  });
+
+  it("keeps the count's size and passes props through when blocked", () => {
+    render(
+      <CountBadge count={0} blocked title="Out of office" data-testid="mon" />
+    );
+    const badge = screen.getByTestId("mon");
+    expect(badge).toHaveAttribute("title", "Out of office");
+    expect(badge).toHaveClass("size-6");
+  });
+
+  it("can be hidden from screen readers when blocked", () => {
+    render(<CountBadge count={0} blocked aria-hidden />);
+    expect(
+      screen.queryByRole("img", { name: "Blocked" })
+    ).not.toBeInTheDocument();
   });
 });

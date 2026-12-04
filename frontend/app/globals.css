@@ -16,7 +16,7 @@
  * Dynamic class names and infrequently-used tokens would otherwise be silently
  * dropped — this acts as a safelist for the full spacing and typography scales. */
 @source inline("{p,px,py,pt,pb,pl,pr,m,mx,my,mt,mb,ml,mr,gap,space-x,space-y}-{xs,sm,md,lg,xl,2xl,3xl,4xl,5xl,6xl,7xl,8xl,9xl,10xl}");
-@source inline("text-{heading-1,heading-2,heading-3,heading-4,paragraph-large,paragraph-regular,paragraph-small,paragraph-mini,caption}");
+@source inline("text-{heading-1,heading-2,heading-3,heading-4,paragraph-large,paragraph-regular,paragraph-small,paragraph-mini,paragraph-micro,caption}");
 
 @theme inline {
   /* Semantic colors — bg-primary, text-foreground, border-border, etc. */
@@ -95,6 +95,10 @@
   --text-paragraph-mini--line-height: var(--paragraph-mini-line-height);
   --text-caption: var(--caption-font-size);
   --text-caption--line-height: var(--caption-line-height);
+  --text-paragraph-micro: var(--unofficial-paragraph-micro-font-size);
+  --text-paragraph-micro--line-height: var(
+    --unofficial-paragraph-micro-line-height
+  );
 
   /* Spacing — p-xs, m-sm, gap-md, mt-lg, etc. */
   --spacing-xs: var(--xs);

@@ -65,4 +65,8 @@
     --paragraph-small-line-height: 1.25rem;
     --paragraph-small-spacing: 0.875rem;
     --paragraph-weight: 400;
+
+    /* Not a Figma text style yet: the 10px number in the Count Badge. */
+    --unofficial-paragraph-micro-font-size: 0.625rem;
+    --unofficial-paragraph-micro-line-height: 0.75rem;
 }

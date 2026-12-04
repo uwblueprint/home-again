@@ -13,8 +13,11 @@ type UseDraggableStopOptions = {
 
 /**
  * Makes a stop draggable. Spread `dragProps` onto the Stop Card (it takes a
- * ref and passes the rest to its root element). While dragging, the card
- * stays in place dimmed and a lifted copy follows the pointer in the overlay.
+ * ref and passes the rest to its root element). While dragging, a lifted copy
+ * follows the pointer in the overlay (StopCard with `isDragging`) and the
+ * card left in place should be dimmed by the caller, e.g. with
+ * `className={cn(isDragging && "opacity-40")}`. Don't pass `isDragging` to
+ * the in-place StopCard, or both cards look lifted.
  */
 export function useDraggableStop({
   stopId,

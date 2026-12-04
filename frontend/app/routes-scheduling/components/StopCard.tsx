@@ -34,7 +34,11 @@ type StopCardProps = Omit<ComponentProps<"div">, "children"> & {
    *   (Add Stops side panel)
    */
   variant?: "card" | "row" | "stacked";
-  /** Lifted look while the card is being dragged. */
+  /**
+   * Lifted look (shadow) for the copy that follows the pointer in the drag
+   * overlay. Don't pass it to the card left in place: dim that one yourself,
+   * e.g. `className={cn(isDragging && "opacity-40")}`.
+   */
   isDragging?: boolean;
   /** `row` and `stacked` only: whether the stop is picked to be added. */
   selected?: boolean;
@@ -59,8 +63,9 @@ function ItemTags({
         stacked ? "flex-col items-start" : "flex-wrap items-center"
       )}
     >
-      {items.map((item) => (
-        <li key={item.name} className="min-w-0 max-w-full">
+      {items.map((item, index) => (
+        // A stop can list the same item name twice, so the name alone isn't unique.
+        <li key={`${item.name}-${index}`} className="min-w-0 max-w-full">
           <Badge
             variant="secondary"
             className="max-w-full px-1.5 font-semibold"

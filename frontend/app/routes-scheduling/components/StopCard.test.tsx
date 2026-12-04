@@ -83,4 +83,25 @@ describe("StopCard", () => {
     render(<StopCard stop={{ ...stop, type: "pickup" }} />);
     expect(screen.getByText("Pickup")).toBeInTheDocument();
   });
+
+  it("shows items that share a name without a duplicate key warning", () => {
+    const consoleError = jest
+      .spyOn(console, "error")
+      .mockImplementation(() => {});
+    render(
+      <StopCard
+        stop={{
+          ...stop,
+          items: [
+            { name: "Chair", quantity: 2 },
+            { name: "Chair", quantity: 1 },
+          ],
+        }}
+      />
+    );
+    expect(screen.getByText("(2) Chair")).toBeInTheDocument();
+    expect(screen.getByText("(1) Chair")).toBeInTheDocument();
+    expect(consoleError).not.toHaveBeenCalled();
+    consoleError.mockRestore();
+  });
 });

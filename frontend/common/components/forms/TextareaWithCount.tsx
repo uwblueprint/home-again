@@ -42,7 +42,7 @@ function TextareaWithCount({
   return (
     <div
       data-slot="textarea-with-count"
-      className="flex w-full flex-col gap-1.5"
+      className="flex w-full flex-col gap-xs"
     >
       <Textarea
         id={id}

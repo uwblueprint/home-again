@@ -1,6 +1,7 @@
 import { mergeProps } from "@base-ui/react/merge-props";
 import { useRender } from "@base-ui/react/use-render";
 import { cva, type VariantProps } from "class-variance-authority";
+import { BanIcon } from "lucide-react";
 
 import { cn } from "@/common/lib/utils";
 
@@ -20,6 +21,9 @@ const badgeVariants = cva(
           "hover:bg-accent hover:text-muted-foreground dark:hover:bg-accent/50",
         link: "text-primary underline-offset-4 hover:underline",
         tag: "h-auto bg-muted px-sm py-1 text-paragraph-small font-medium text-secondary-foreground",
+        // Fixed circle so 1- and 2-digit counts are the same size.
+        count:
+          "size-6 rounded-full px-0 py-0 text-[10px] tabular-nums bg-(--brand-purples-100) text-primary",
       },
     },
     defaultVariants: {
@@ -50,4 +54,57 @@ function Badge({
   });
 }
 
-export { Badge, badgeVariants };
+const MAX_COUNT = 99;
+
+type CountBadgeProps = Omit<
+  useRender.ComponentProps<"span">,
+  "children" | "render"
+> & {
+  count: number;
+  /** Filled plum circle with a white number, e.g. the selected day. */
+  selected?: boolean;
+  /** Replaces the count with a ban icon, e.g. a blocked day. */
+  blocked?: boolean;
+};
+
+/**
+ * The small circle showing how many stops a day has. Grey at zero, filled
+ * when selected, and a ban icon when the day is blocked. Counts above 99
+ * show as "99+".
+ */
+function CountBadge({
+  count,
+  selected = false,
+  blocked = false,
+  className,
+  ...props
+}: CountBadgeProps) {
+  if (blocked) {
+    return (
+      <BanIcon
+        data-slot="count-badge"
+        role="img"
+        aria-label="Blocked"
+        className={cn("size-4 shrink-0 text-muted-foreground", className)}
+      />
+    );
+  }
+
+  return (
+    <Badge
+      data-slot="count-badge"
+      variant="count"
+      className={cn(
+        count === 0 && "bg-secondary text-muted-foreground",
+        selected && "bg-primary text-primary-foreground",
+        className
+      )}
+      {...props}
+    >
+      {count > MAX_COUNT ? `${MAX_COUNT}+` : count}
+    </Badge>
+  );
+}
+
+export { Badge, badgeVariants, CountBadge };
+export type { CountBadgeProps };

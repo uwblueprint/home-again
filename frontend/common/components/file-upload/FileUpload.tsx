@@ -4,6 +4,7 @@ import React, { useEffect, useRef, useState } from "react";
 import { Upload, X, File as FileIcon } from "lucide-react";
 import { cn } from "@/common/lib/utils";
 import { Button } from "@/common/components/ui/button";
+import { DropZone } from "@/common/components/ui/drop-zone";
 import {
   Dialog,
   DialogBody,
@@ -166,11 +167,9 @@ export default function FileUpload({
 
         <DialogBody>
           {/* Upload zone */}
-          <div
-            className={cn(
-              "flex flex-col items-center gap-[28px] rounded-xl border border-dashed px-6 py-12 transition-colors",
-              isDragOver ? "border-primary bg-primary/5" : "border-border"
-            )}
+          <DropZone
+            isActive={isDragOver}
+            className="justify-start gap-[28px] border-border px-6 py-12"
             onDragOver={handleDragOver}
             onDragLeave={handleDragLeave}
             onDrop={handleDrop}
@@ -218,7 +217,7 @@ export default function FileUpload({
                 {`You can upload up to ${maxFiles} ${maxFiles === 1 ? "file" : "files"}. ${overflowCount} ${overflowCount === 1 ? "file wasn't" : "files weren't"} added.`}
               </p>
             )}
-          </div>
+          </DropZone>
 
           {/* Thumbnails */}
           {pendingFiles.length > 0 && (

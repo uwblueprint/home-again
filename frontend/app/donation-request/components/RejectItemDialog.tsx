@@ -21,7 +21,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/common/components/ui/select";
-import { Textarea } from "@/common/components/ui/textarea";
+import { TextareaWithCount } from "@/common/components/forms";
 import { DonationItemPreview, type DonationItem } from "./DonationItemPreview";
 
 export type RejectReason = {
@@ -138,16 +138,13 @@ function RejectItemDialog({
                 Please indicate reason below
                 <span className="text-destructive"> *</span>
               </Label>
-              <Textarea
+              <TextareaWithCount
                 id="reject-details"
                 placeholder="Type your message here."
                 value={details}
                 maxLength={MAX_DETAILS_LENGTH}
                 onChange={(event) => setDetails(event.target.value)}
               />
-              <p className="self-end text-paragraph-mini text-muted-foreground">
-                {details.length}/{MAX_DETAILS_LENGTH} characters
-              </p>
             </div>
           )}
         </DialogBody>

@@ -12,7 +12,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/common/components/ui/select";
-import { Textarea } from "@/common/components/ui/textarea";
+import { TextareaWithCount } from "@/common/components/forms";
 import {
   REFERRAL_REJECTION_REASON,
   REFERRAL_REJECTION_REASON_LABELS,
@@ -171,16 +171,13 @@ export default function RejectReferralDialog({
             Please indicate reason below
             <span className="text-destructive"> *</span>
           </Label>
-          <Textarea
+          <TextareaWithCount
             id="reject-referral-details"
             placeholder="Type your message here."
             value={details}
             maxLength={MAX_DETAILS_LENGTH}
             onChange={(event) => setDetails(event.target.value)}
           />
-          <p className="self-end text-paragraph-mini text-muted-foreground">
-            {details.length}/{MAX_DETAILS_LENGTH} characters
-          </p>
         </div>
       )}
     </ReferralDialogLayout>

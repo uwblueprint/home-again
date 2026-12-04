@@ -24,7 +24,7 @@ export { AgentSidebar, type AgentSidebarActiveItem } from "./agent-sidebar";
 export { Alert, alertVariants } from "./alert";
 export { SidebarAppShell } from "./sidebar-app-shell";
 export { SidebarNavShell } from "./sidebar-nav-shell";
-export { Badge } from "./badge";
+export { Badge, CountBadge, type CountBadgeProps } from "./badge";
 export {
   BreadcrumbItem,
   BreadcrumbNumber,
@@ -47,6 +47,7 @@ export {
   CollapsiblePanel,
 } from "./collapsible";
 export { CopyButton } from "./copy-button";
+export { DropZone, dropZoneVariants, type DropZoneProps } from "./drop-zone";
 export {
   Dialog,
   DialogPortal,

@@ -37,6 +37,7 @@ import {
   AvatarFallback,
   AvatarImage,
   Badge,
+  CountBadge,
   BreadcrumbItem,
   BreadcrumbNumber,
   BreadcrumbLabel,
@@ -51,6 +52,7 @@ import {
   CollapsiblePanel,
   CollapsibleTrigger,
   CopyButton,
+  DropZone,
   Dialog,
   DialogBody,
   DialogClose,
@@ -103,6 +105,7 @@ import {
   DatePicker,
   NewPasswordFields,
   PasswordField,
+  TextareaWithCount,
 } from "@/common/components/forms";
 import { Toast } from "@/common/components/feedback";
 import { useNewPassword } from "@/common/hooks/useNewPassword";
@@ -234,6 +237,18 @@ function AvatarDemo() {
 
 function BadgeDemo() {
   return <Badge variant="outline">Sample badge</Badge>;
+}
+
+function CountBadgeDemo() {
+  return (
+    <div className="flex items-center gap-md">
+      <CountBadge count={4} />
+      <CountBadge count={12} />
+      <CountBadge count={0} />
+      <CountBadge count={4} selected />
+      <CountBadge count={0} blocked />
+    </div>
+  );
 }
 
 function StockItemChipDemo() {
@@ -725,6 +740,34 @@ function ReviewPendingItemsDialogDemo() {
   );
 }
 
+function DropZoneDemo() {
+  const [isActive, setIsActive] = useState(false);
+  return (
+    <div className="flex w-full max-w-2xl flex-wrap gap-md">
+      <div className="w-60">
+        <DropZone
+          isActive={isActive}
+          onDragEnter={() => setIsActive(true)}
+          onDragLeave={() => setIsActive(false)}
+          onDragOver={(event) => event.preventDefault()}
+          onDrop={(event) => {
+            event.preventDefault();
+            setIsActive(false);
+          }}
+        >
+          Drag and drop to schedule
+        </DropZone>
+      </div>
+      <div className="w-60">
+        <DropZone isActive>Drag over (active)</DropZone>
+      </div>
+      <div className="w-60">
+        <DropZone onClick={() => undefined}>Add a stop</DropZone>
+      </div>
+    </div>
+  );
+}
+
 function DropdownMenuDemo() {
   const menuItems = ["Option 1", "Option 2", "Option 3", "Option 4"] as const;
 
@@ -999,6 +1042,21 @@ function StepIndicatorDemo() {
 
 function TextareaDemo() {
   return <Textarea className="w-64" placeholder="Textarea" />;
+}
+
+function TextareaWithCountDemo() {
+  const [value, setValue] = useState("");
+  return (
+    <div className="w-80">
+      <TextareaWithCount
+        aria-label="Reason"
+        placeholder="Type your message here."
+        maxLength={30}
+        value={value}
+        onChange={(event) => setValue(event.target.value)}
+      />
+    </div>
+  );
 }
 
 function TabsDemo() {
@@ -1895,6 +1953,7 @@ const BASE_COMPONENTS: { name: string; Demo: () => ReactNode }[] = [
   { name: "Alert", Demo: AlertDemo },
   { name: "Avatar", Demo: AvatarDemo },
   { name: "Badge", Demo: BadgeDemo },
+  { name: "CountBadge", Demo: CountBadgeDemo },
   { name: "StockItemChip", Demo: StockItemChipDemo },
   { name: "StatusLabels", Demo: StatusLabelsDemo },
   { name: "Breadcrumb", Demo: BreadcrumbDemo },
@@ -1905,6 +1964,7 @@ const BASE_COMPONENTS: { name: string; Demo: () => ReactNode }[] = [
   { name: "CopyButton", Demo: CopyButtonDemo },
   { name: "Dialog", Demo: DialogDemo },
   { name: "Dropdown", Demo: DropdownMenuDemo },
+  { name: "DropZone", Demo: DropZoneDemo },
   { name: "Input", Demo: InputDemo },
   { name: "Label", Demo: LabelDemo },
   { name: "Select", Demo: SelectDemo },
@@ -1916,6 +1976,7 @@ const BASE_COMPONENTS: { name: string; Demo: () => ReactNode }[] = [
   { name: "Tabs", Demo: TabsDemo },
   { name: "Furniture category tabs", Demo: FurnitureCategoryTabsDemo },
   { name: "Textarea", Demo: TextareaDemo },
+  { name: "TextareaWithCount", Demo: TextareaWithCountDemo },
   { name: "ToggleGroup", Demo: ToggleGroupDemo },
   { name: "Tooltip", Demo: TooltipDemo },
 ];

@@ -1,6 +1,5 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { format, parseISO } from "date-fns";
 
 import { SearchBar } from "@/common/components/data-display";
@@ -19,7 +18,12 @@ import {
   TabsTrigger,
 } from "@/common/components/ui";
 
-import { StopCard, type StopCardStop, type StopType } from "./StopCard";
+import {
+  AddStopsList,
+  addStopsLabel,
+  useAddStopsSelection,
+} from "./AddStopsList";
+import type { StopCardStop, StopType } from "./StopCard";
 
 type AddStopsDialogProps = {
   open: boolean;
@@ -32,14 +36,11 @@ type AddStopsDialogProps = {
   onAdd: (stopIds: string[]) => void;
 };
 
-const matches = (stop: StopCardStop, query: string) =>
-  stop.donorName.toLowerCase().includes(query) ||
-  stop.requestId.toLowerCase().includes(query);
-
 /**
  * Adds stops from the To Schedule queue to one day: search, Pickups /
  * Dropoffs tabs, a scrollable list of Add / Unadd rows and an "Add N stops"
- * button. Picks are kept when switching tabs or searching.
+ * button. Picks are kept when switching tabs or searching. AddStopsPanel is
+ * the side-panel version and shares the same list and selection.
  */
 export function AddStopsDialog({
   open,
@@ -48,29 +49,8 @@ export function AddStopsDialog({
   stops,
   onAdd,
 }: AddStopsDialogProps) {
-  const [search, setSearch] = useState("");
-  const [type, setType] = useState<StopType>("dropoff");
-  const [selected, setSelected] = useState<string[]>([]);
-
-  // Start fresh each time the dialog opens.
-  useEffect(() => {
-    if (!open) return;
-    setSearch("");
-    setType("dropoff");
-    setSelected([]);
-  }, [open]);
-
-  const query = search.trim().toLowerCase();
-  const visible = stops.filter(
-    (stop) => stop.type === type && (!query || matches(stop, query))
-  );
-
-  const toggle = (stopId: string, pick: boolean) =>
-    setSelected((current) =>
-      pick ? [...current, stopId] : current.filter((id) => id !== stopId)
-    );
-
-  const count = selected.length;
+  const picker = useAddStopsSelection(stops, open, date);
+  const count = picker.selected.length;
 
   return (
     <Dialog open={open} onOpenChange={onOpenChange}>
@@ -85,14 +65,14 @@ export function AddStopsDialog({
         </DialogHeader>
         <DialogBody className="min-h-0">
           <SearchBar
-            value={search}
-            onChange={setSearch}
+            value={picker.search}
+            onChange={picker.setSearch}
             placeholder="Search Request"
             className="w-full"
           />
           <Tabs
-            value={type}
-            onValueChange={(value) => setType(value as StopType)}
+            value={picker.type}
+            onValueChange={(value) => picker.setType(value as StopType)}
           >
             <TabsList variant="segmented" aria-label="Stop type">
               <TabsTrigger value="pickup">Pickups</TabsTrigger>
@@ -100,29 +80,15 @@ export function AddStopsDialog({
             </TabsList>
           </Tabs>
 
-          {visible.length > 0 ? (
-            <ul
-              aria-label={type === "pickup" ? "Pickups" : "Dropoffs"}
-              className="-mr-xs flex max-h-84 min-h-0 flex-col gap-xs overflow-y-auto pr-xs"
-            >
-              {visible.map((stop) => (
-                <li key={stop.id}>
-                  <StopCard
-                    stop={stop}
-                    variant="row"
-                    selected={selected.includes(stop.id)}
-                    onSelectedChange={(pick) => toggle(stop.id, pick)}
-                  />
-                </li>
-              ))}
-            </ul>
-          ) : (
-            <p className="py-xl text-center text-paragraph-small text-muted-foreground">
-              {query
-                ? `No ${type === "pickup" ? "pickups" : "dropoffs"} match “${search.trim()}”.`
-                : `No ${type === "pickup" ? "pickups" : "dropoffs"} to schedule.`}
-            </p>
-          )}
+          <AddStopsList
+            stops={picker.visible}
+            type={picker.type}
+            search={picker.search}
+            selected={picker.selected}
+            onToggle={picker.toggle}
+            variant="row"
+            className="-mr-xs max-h-84 min-h-0 pr-xs"
+          />
         </DialogBody>
         <DialogFooter>
           <DialogClose render={<Button variant="outline" />}>
@@ -132,11 +98,11 @@ export function AddStopsDialog({
             render={
               <Button
                 disabled={count === 0}
-                onClick={() => count > 0 && onAdd(selected)}
+                onClick={() => count > 0 && onAdd(picker.selected)}
               />
             }
           >
-            Add {count} {count === 1 ? "stop" : "stops"}
+            {addStopsLabel(count)}
           </DialogClose>
         </DialogFooter>
       </DialogContent>

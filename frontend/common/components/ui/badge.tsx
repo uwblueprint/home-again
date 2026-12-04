@@ -61,16 +61,19 @@ type CountBadgeProps = Omit<
   "children" | "render"
 > & {
   count: number;
-  /** Filled plum circle with a white number, e.g. the selected day. */
+  /**
+   * Filled circle with a white number, e.g. the selected day: plum, or
+   * solid grey when the count is zero.
+   */
   selected?: boolean;
   /** Replaces the count with a ban icon, e.g. a blocked day. */
   blocked?: boolean;
 };
 
 /**
- * The small circle showing how many stops a day has. Grey at zero, filled
- * when selected, and a ban icon when the day is blocked. Counts above 99
- * show as "99+".
+ * The small circle showing how many stops a day has. Grey at zero (solid
+ * grey when selected), plum when selected, and a ban icon when the day is
+ * blocked. Counts above 99 show as "99+".
  */
 function CountBadge({
   count,
@@ -103,7 +106,12 @@ function CountBadge({
       variant="count"
       className={cn(
         count === 0 && "bg-secondary text-muted-foreground",
-        selected && "bg-primary text-primary-foreground",
+        // A zero always reads grey: selected zero is solid grey, not plum
+        // (Figma "Day pill experiment", 8247:41551).
+        selected &&
+          (count === 0
+            ? "bg-muted-foreground text-primary-foreground"
+            : "bg-primary text-primary-foreground"),
         className
       )}
       {...props}

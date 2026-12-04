@@ -3,6 +3,7 @@ import "@testing-library/jest-dom";
 
 import { ToScheduleSidebar } from "./ToScheduleSidebar";
 import {
+  movedNote,
   ScheduleDndProvider,
   WeekBoard,
   type BoardStop,
@@ -162,6 +163,55 @@ describe("WeekBoard", () => {
       from: "2026-03-23",
       to: "2026-03-25",
     });
+  });
+
+  it("shows a Stop moved toast after confirming a move off a route", async () => {
+    renderBoard();
+    mouseDrag("Maria Lopez", WED);
+    await nextTick();
+    fireEvent.click(screen.getByRole("button", { name: "Move stop" }));
+
+    // dnd-kit has its own status region, so find the toast by its slot.
+    const toast = screen
+      .getByText("Stop moved to Wed, Mar 25")
+      .closest('[data-slot="toast"]');
+    expect(toast).toHaveAttribute("role", "status");
+    expect(toast).toHaveTextContent(
+      "Maria Lopez was removed from Route 1 on Mon, Mar 23 and now needs a route for Wed, Mar 25."
+    );
+  });
+
+  it("marks a stop moved off its route as needing a route", () => {
+    const moved = {
+      ...stop("m1", "Ana Silva", "2026-03-25"),
+      movedFrom: "2026-03-23",
+    };
+    render(
+      <ScheduleDndProvider stops={[moved]} onMoveStop={jest.fn()}>
+        <WeekBoard days={[{ date: "2026-03-25", stops: [moved] }]} />
+      </ScheduleDndProvider>
+    );
+    expect(
+      screen.getByText("Moved from Mon • needs a route")
+    ).toBeInTheDocument();
+    expect(card("Ana Silva")).toHaveClass("border-primary");
+  });
+
+  it("drops the needs-a-route note once the stop is on a route again", () => {
+    expect(
+      movedNote({
+        ...stop("m2", "Ana Silva", "2026-03-25", 2),
+        movedFrom: "2026-03-23",
+      })
+    ).toBeNull();
+  });
+
+  it("shows no toast when the move is cancelled", async () => {
+    renderBoard();
+    mouseDrag("Maria Lopez", WED);
+    await nextTick();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByText(/Stop moved to/)).not.toBeInTheDocument();
   });
 
   it("leaves the stop where it was when the move is cancelled", async () => {

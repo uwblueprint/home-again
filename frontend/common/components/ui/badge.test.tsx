@@ -17,11 +17,18 @@ describe("CountBadge", () => {
     expect(badge).not.toHaveClass("bg-(--raw-colors-pink-100)");
   });
 
-  it("fills when selected", () => {
+  it("fills plum when selected", () => {
+    render(<CountBadge count={4} selected />);
+    const badge = screen.getByText("4");
+    expect(badge).toHaveClass("bg-primary", "text-primary-foreground");
+    expect(badge).not.toHaveClass("bg-(--raw-colors-pink-100)");
+  });
+
+  it("stays grey at zero even when selected, filled solid grey", () => {
     render(<CountBadge count={0} selected />);
     const badge = screen.getByText("0");
-    expect(badge).toHaveClass("bg-primary", "text-primary-foreground");
-    expect(badge).not.toHaveClass("bg-secondary");
+    expect(badge).toHaveClass("bg-muted-foreground", "text-primary-foreground");
+    expect(badge).not.toHaveClass("bg-primary");
   });
 
   it("keeps the same fixed size for 1- and 2-digit counts", () => {

@@ -1,4 +1,9 @@
-import { formatDate, formatShortDate } from "@/common/utils/DateUtils";
+import {
+  formatDate,
+  formatShortDate,
+  parseIsoDate,
+  toIsoDate,
+} from "@/common/utils/DateUtils";
 
 // jest.config.js pins TZ to America/St_Johns (UTC-03:30), so a date-only string
 // parsed as UTC midnight would land on the previous local day. These tests fail
@@ -33,5 +38,24 @@ describe("formatShortDate", () => {
 
   it("keeps a date-only string on its own calendar day", () => {
     expect(formatShortDate("2026-03-14")).toBe("Mar 14");
+  });
+});
+
+describe("parseIsoDate / toIsoDate", () => {
+  it("round-trips a date without shifting it across time zones", () => {
+    const date = parseIsoDate("2026-03-01");
+    expect(date?.getFullYear()).toBe(2026);
+    expect(date?.getMonth()).toBe(2);
+    expect(date?.getDate()).toBe(1);
+    expect(toIsoDate(date!)).toBe("2026-03-01");
+  });
+
+  it("returns undefined for an empty or non-ISO string", () => {
+    expect(parseIsoDate("")).toBeUndefined();
+    expect(parseIsoDate("March 1")).toBeUndefined();
+  });
+
+  it("pads single-digit months and days", () => {
+    expect(toIsoDate(new Date(2026, 0, 5))).toBe("2026-01-05");
   });
 });

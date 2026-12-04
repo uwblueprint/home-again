@@ -41,6 +41,8 @@ export type ScheduledStop = {
   date: string | null;
   routeId: string | null;
   routeNumber: number | null;
+  /** ISO date it was moved off a route from; see ScheduleStopRecord. */
+  movedFrom: string | null;
 };
 
 export type BlockedDate = {
@@ -67,6 +69,7 @@ export const toScheduledStop = (record: ScheduleStopRecord): ScheduledStop => ({
   date: record.date,
   routeId: record.route_id,
   routeNumber: record.route_number,
+  movedFrom: record.moved_from,
 });
 
 export const toBlockedDate = (record: BlockedDateRecord): BlockedDate => ({

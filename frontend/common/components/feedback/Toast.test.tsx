@@ -40,6 +40,37 @@ describe("Toast", () => {
     expect(onOpenChange).toHaveBeenCalledWith(false);
   });
 
+  it("shows a title over a muted description", () => {
+    render(
+      <Toast
+        open
+        onOpenChange={jest.fn()}
+        variant="default"
+        position="bottom-right"
+        title="Stop moved to Wed, Mar 25"
+      >
+        Maria Lopez now needs a route.
+      </Toast>
+    );
+    const toast = screen.getByRole("status");
+    expect(toast).toHaveClass("bottom-lg", "bg-card");
+    expect(screen.getByText("Stop moved to Wed, Mar 25")).toHaveClass(
+      "font-medium"
+    );
+    expect(screen.getByText("Maria Lopez now needs a route.")).toHaveClass(
+      "text-muted-foreground"
+    );
+  });
+
+  it("keeps the success toast in the top right by default", () => {
+    render(
+      <Toast open onOpenChange={jest.fn()}>
+        Saved
+      </Toast>
+    );
+    expect(screen.getByRole("status")).toHaveClass("top-lg");
+  });
+
   it("stays open when duration is null", () => {
     const onOpenChange = jest.fn();
     render(

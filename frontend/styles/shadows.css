@@ -64,4 +64,7 @@
     --shadow-lg:  var(--lg-shadow-1-x, 0px) var(--lg-shadow-1-y) var(--lg-shadow-1-blur) var(--lg-shadow-1-spread) var(--lg-color), var(--lg-shadow-2-x, 0px) var(--lg-shadow-2-y) var(--lg-shadow-2-blur) var(--lg-shadow-2-spread) var(--lg-color);
     --shadow-xl:  var(--xl-shadow-1-x, 0px) var(--xl-shadow-1-y) var(--xl-shadow-1-blur) var(--xl-shadow-1-spread) var(--xl-color), var(--xl-shadow-2-x, 0px) var(--xl-shadow-2-y) var(--xl-shadow-2-blur) var(--xl-shadow-2-spread) var(--xl-color);
     --shadow-2xl: var(--2xl-x, 0px) var(--2xl-y) var(--2xl-blur) var(--2xl-spread) var(--2xl-color);
+
+    /* Not a Figma effect style yet: the floating toast (Figma 8067:42619). */
+    --unofficial-shadow-toast: 0rem 0.25rem 1rem 0rem var(--black-alpha-15);
 }

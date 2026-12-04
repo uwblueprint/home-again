@@ -12,6 +12,7 @@ describe("scheduling API mapping", () => {
         date: "2026-03-24",
         route_id: "route-1",
         route_number: 1,
+        moved_from: null,
       })
     ).toEqual({
       id: "stop-1",
@@ -22,6 +23,7 @@ describe("scheduling API mapping", () => {
       date: "2026-03-24",
       routeId: "route-1",
       routeNumber: 1,
+      movedFrom: null,
     });
   });
 

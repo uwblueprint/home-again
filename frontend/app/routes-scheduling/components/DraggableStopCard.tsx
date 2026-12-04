@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { cn } from "@/common/lib/utils";
 
 import { useDraggableStop, type DayId } from "../dnd";
@@ -10,6 +12,8 @@ type DraggableStopCardProps = {
   stop: StopCardStop;
   /** The day it's on, or null in the To Schedule panel. */
   from: DayId | null;
+  /** Passed to StopCard, e.g. "Moved from Mon • needs a route". */
+  note?: ReactNode;
   className?: string;
 };
 
@@ -21,6 +25,7 @@ type DraggableStopCardProps = {
 export function DraggableStopCard({
   stop,
   from,
+  note,
   className,
 }: DraggableStopCardProps) {
   const { dragProps, isDragging } = useDraggableStop({
@@ -32,6 +37,7 @@ export function DraggableStopCard({
   return (
     <StopCard
       stop={stop}
+      note={note}
       {...dragProps}
       className={cn(
         "cursor-grab touch-manipulation outline-none focus-visible:ring-3 focus-visible:ring-ring/50",

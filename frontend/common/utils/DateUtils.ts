@@ -77,3 +77,23 @@ export function formatShortDate(dateString: string): string {
 
   return date.toLocaleDateString("en-US", { month: "short", day: "numeric" });
 }
+
+/**
+ * "yyyy-mm-dd" → a Date at local midnight, so the picked day never shifts by
+ * time zone. Returns undefined for anything else (including "").
+ */
+export function parseIsoDate(iso: string): Date | undefined {
+  const match = DATE_ONLY.exec(iso);
+  return match
+    ? new Date(Number(match[1]), Number(match[2]) - 1, Number(match[3]))
+    : undefined;
+}
+
+/** A Date → "yyyy-mm-dd" in local time (the inverse of parseIsoDate). */
+export function toIsoDate(date: Date): string {
+  return [
+    date.getFullYear(),
+    String(date.getMonth() + 1).padStart(2, "0"),
+    String(date.getDate()).padStart(2, "0"),
+  ].join("-");
+}

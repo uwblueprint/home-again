@@ -117,6 +117,7 @@ export function createSchedulingStore(today: Date = new Date()) {
     date,
     route_id: routeNumber ? `route-${date}-${routeNumber}` : null,
     route_number: routeNumber,
+    moved_from: null,
   });
 
   const stops: ScheduleStopRecord[] = [];
@@ -158,6 +159,7 @@ export function createSchedulingStore(today: Date = new Date()) {
         stop.date = null;
         stop.route_id = null;
         stop.route_number = null;
+        stop.moved_from = null;
       }
     }
   };
@@ -226,6 +228,10 @@ export function createSchedulingStore(today: Date = new Date()) {
         return { ok: false, status: 409, message: "That day is blocked" };
       }
       if (stop.date !== date) {
+        // Moving a stop off its route to another day flags it as needing a
+        // new route; unscheduling it back to the queue clears the flag.
+        if (date === null) stop.moved_from = null;
+        else if (stop.route_number && stop.date) stop.moved_from = stop.date;
         stop.date = date;
         stop.route_id = null;
         stop.route_number = null;

@@ -24,6 +24,12 @@ export interface ScheduleStopRecord {
   route_id: string | null;
   /** "Route 1", "Route 2", … on that date. */
   route_number: number | null;
+  /**
+   * The date it was on when it was moved off a route to another day, so the
+   * board can show "Moved from Mon • needs a route". Null otherwise, and
+   * cleared when it goes back to the To Schedule queue.
+   */
+  moved_from: string | null;
 }
 
 /** A single date (start = end) or a range the team can't run routes. */

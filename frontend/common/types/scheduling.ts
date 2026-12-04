@@ -34,6 +34,10 @@ export interface BlockedDateRecord {
   reason: string | null;
 }
 
+/**
+ * Creating or editing a block unschedules every stop dated inside it: the
+ * stop goes back to the To Schedule queue (date and route cleared).
+ */
 export interface CreateBlockedDateInput {
   start_date: string;
   end_date: string;

@@ -139,6 +139,49 @@ describe("scheduling mock store", () => {
     expect(store.isBlocked("2026-04-10")).toBe(false);
   });
 
+  it("sends stops on newly blocked days back to the queue, off their route", () => {
+    const store = createSchedulingStore(TODAY);
+    const onMonday = store
+      .listWeek("2026-03-23")
+      .filter((stop) => stop.date === "2026-03-23");
+    expect(onMonday.some((stop) => stop.route_number === 1)).toBe(true);
+    const queueBefore = store.listUnscheduled().length;
+
+    store.createBlock({ start_date: "2026-03-23", end_date: "2026-03-23" });
+
+    expect(
+      store.listWeek("2026-03-23").filter((s) => s.date === "2026-03-23")
+    ).toHaveLength(0);
+    expect(store.listUnscheduled()).toHaveLength(queueBefore + onMonday.length);
+    for (const stop of onMonday) {
+      expect(stop.date).toBeNull();
+      expect(stop.route_id).toBeNull();
+      expect(stop.route_number).toBeNull();
+    }
+  });
+
+  it("unschedules stops when a block is widened to cover them", () => {
+    const store = createSchedulingStore(TODAY);
+    const created = store.createBlock({
+      start_date: "2026-03-28",
+      end_date: "2026-03-28",
+    });
+    if (!created.ok) throw new Error(created.message);
+    const onFriday = store
+      .listWeek("2026-03-23")
+      .filter((stop) => stop.date === "2026-03-27");
+    expect(onFriday.length).toBeGreaterThan(0);
+
+    store.updateBlock(created.data.id, {
+      start_date: "2026-03-27",
+      end_date: "2026-03-28",
+    });
+
+    expect(
+      store.listWeek("2026-03-23").filter((s) => s.date === "2026-03-27")
+    ).toHaveLength(0);
+  });
+
   it("refuses a block whose end is before its start", () => {
     const store = createSchedulingStore(TODAY);
     const result = store.createBlock({

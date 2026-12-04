@@ -15,7 +15,7 @@
  * Tailwind only includes utilities it finds as complete strings in source files.
  * Dynamic class names and infrequently-used tokens would otherwise be silently
  * dropped — this acts as a safelist for the full spacing and typography scales. */
-@source inline("{p,px,py,pt,pb,pl,pr,m,mx,my,mt,mb,ml,mr,gap,space-x,space-y}-{xs,sm,md,lg,xl,2xl,3xl,4xl,5xl,6xl,7xl,8xl,9xl,10xl}");
+@source inline("{p,px,py,pt,pb,pl,pr,m,mx,my,mt,mb,ml,mr,gap,space-x,space-y}-{3xs,2xs,xs,sm,md,lg,xl,2xl,3xl,4xl,5xl,6xl,7xl,8xl,9xl,10xl}");
 @source inline("text-{heading-1,heading-2,heading-3,heading-4,paragraph-large,paragraph-regular,paragraph-small,paragraph-mini,paragraph-micro,caption}");
 
 @theme inline {
@@ -101,6 +101,8 @@
   );
 
   /* Spacing — p-xs, m-sm, gap-md, mt-lg, etc. */
+  --spacing-3xs: var(--3xs);
+  --spacing-2xs: var(--2xs);
   --spacing-xs: var(--xs);
   --spacing-sm: var(--sm);
   --spacing-md: var(--md);

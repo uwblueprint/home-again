@@ -26,7 +26,15 @@ const dayLabel = (date: string) => format(parseISO(date), "EEE, MMM d");
 export type BoardStop = StopCardStop & {
   date: string | null;
   routeNumber?: number | null;
+  /** ISO date it was moved off a route from; shows "needs a route". */
+  movedFrom?: string | null;
 };
+
+/** "Moved from Mon • needs a route" for a stop moved off its route. */
+export function movedNote(stop: BoardStop): string | null {
+  if (!stop.movedFrom || stop.routeNumber) return null;
+  return `Moved from ${format(parseISO(stop.movedFrom), "EEE")} • needs a route`;
+}
 
 export type WeekBoardDay = {
   /** ISO date, e.g. "2026-03-23". */
@@ -88,7 +96,9 @@ export function ScheduleDndProvider({
       onMoveStop={handleMove}
       renderOverlay={(stopId) => {
         const stop = findStop(stopId);
-        return stop ? <StopCard stop={stop} isDragging /> : null;
+        return stop ? (
+          <StopCard stop={stop} note={movedNote(stop)} isDragging />
+        ) : null;
       }}
     >
       {children}
@@ -157,7 +167,9 @@ function DroppableDayColumn({
       isOver={isOver}
       onCreateRoutes={onCreateRoutes}
       onAddStops={onAddStops}
-      renderStop={(stop) => <DraggableStopCard stop={stop} from={day.date} />}
+      renderStop={(stop) => (
+        <DraggableStopCard stop={stop} from={day.date} note={movedNote(stop)} />
+      )}
     />
   );
 }

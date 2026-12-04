@@ -79,6 +79,16 @@ describe("StopCard", () => {
     ).toHaveAttribute("data-dragging", "true");
   });
 
+  it("shows a plum note with a plum border", () => {
+    render(<StopCard stop={stop} note="Moved from Mon • needs a route" />);
+    expect(screen.getByText("Moved from Mon • needs a route")).toHaveClass(
+      "text-primary"
+    );
+    expect(
+      screen.getByText("Maria Lopez").closest("[data-slot=stop-card]")
+    ).toHaveClass("border-primary");
+  });
+
   it("labels pickups", () => {
     render(<StopCard stop={{ ...stop, type: "pickup" }} />);
     expect(screen.getByText("Pickup")).toBeInTheDocument();

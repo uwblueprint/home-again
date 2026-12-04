@@ -70,6 +70,20 @@ describe("scheduling mock store", () => {
     expect(onRoute.route_number).toBeNull();
   });
 
+  it("remembers where a stop was moved off its route from", () => {
+    const store = createSchedulingStore(TODAY);
+    const onRoute = store
+      .listWeek("2026-03-23")
+      .find((stop) => stop.route_number === 1)!;
+    expect(onRoute.moved_from).toBeNull();
+
+    store.setStopDate(onRoute.id, "2026-03-25");
+    expect(onRoute.moved_from).toBe("2026-03-23");
+
+    store.setStopDate(onRoute.id, null);
+    expect(onRoute.moved_from).toBeNull();
+  });
+
   it("unschedules a stop back to the queue", () => {
     const store = createSchedulingStore(TODAY);
     const [stop] = store.listWeek("2026-03-23");

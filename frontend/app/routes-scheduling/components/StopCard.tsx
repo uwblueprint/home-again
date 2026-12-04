@@ -1,4 +1,4 @@
-import type { ComponentProps } from "react";
+import type { ComponentProps, ReactNode } from "react";
 import { DotIcon, MinusIcon, PlusIcon } from "lucide-react";
 
 import { Badge, Button } from "@/common/components/ui";
@@ -40,6 +40,11 @@ type StopCardProps = Omit<ComponentProps<"div">, "children"> & {
    * e.g. `className={cn(isDragging && "opacity-40")}`.
    */
   isDragging?: boolean;
+  /**
+   * `card` only: a plum line under the items with a plum border, e.g.
+   * "Moved from Mon • needs a route".
+   */
+  note?: ReactNode;
   /** `row` and `stacked` only: whether the stop is picked to be added. */
   selected?: boolean;
   /** `row` and `stacked` only: toggles Add / Unadd. */
@@ -113,6 +118,7 @@ export function StopCard({
   stop,
   variant = "card",
   isDragging = false,
+  note,
   selected = false,
   onSelectedChange,
   className,
@@ -129,6 +135,7 @@ export function StopCard({
         "flex w-full min-w-0 rounded-xl border border-(--unofficial-border-3) bg-background px-xl py-sm text-left transition-shadow",
         variant === "card" ? "flex-col gap-sm" : "items-center gap-md",
         isDragging && "cursor-grabbing shadow-[var(--shadow-lg)]",
+        note && variant === "card" && "border-primary",
         className
       )}
       {...props}
@@ -142,6 +149,9 @@ export function StopCard({
       </div>
 
       {variant === "card" ? <ItemTags items={stop.items} /> : null}
+      {note && variant === "card" ? (
+        <p className="text-paragraph-mini text-primary">{note}</p>
+      ) : null}
 
       {selectable ? (
         <Button

@@ -21,8 +21,11 @@
     body { margin: 0 !important; padding: 0 !important; width: 100% !important; }
     a[x-apple-data-detectors] { color: inherit !important; text-decoration: none !important; }
   </style>
+  <!--[if !mso]><!-->
+  <link href="https://fonts.googleapis.com/css2?family=Geist:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <!--<![endif]-->
 </head>
-<body style="margin:0; padding:0; background-color:#F5F5F5; font-family: Geist, Arial, Helvetica, sans-serif; color:#000000;">
+<body style="margin:0; padding:0; background-color:#F5F5F5; font-family: Geist, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; color:#000000;">
   <div style="display:none; font-size:1px; line-height:1px; max-height:0; max-width:0; opacity:0; overflow:hidden; mso-hide:all;">
     You&rsquo;ve been invited to create your Home Again Furniture Bank account.
   </div>
@@ -47,10 +50,10 @@
           <!-- Hero — full width of the email card -->
           <tr>
             <td align="center" bgcolor="#9E4876" style="padding:36px 24px; background-color:#9E4876;">
-              <h1 style="margin:0 0 10px 0; font-family: Geist, Arial, Helvetica, sans-serif; font-size:24px; line-height:28.8px; font-weight:600; letter-spacing:-1px; text-align:center; color:#FFFFFF;">
+              <h1 style="margin:0 0 10px 0; font-family: Geist, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:24px; line-height:28.8px; font-weight:600; letter-spacing:-1px; text-align:center; color:#FFFFFF;">
                 Create Account
               </h1>
-              <p style="margin:0; font-family: Geist, Arial, Helvetica, sans-serif; font-size:16px; line-height:22px; font-weight:600; letter-spacing:0; text-align:center; color:#FFFFFF;">
+              <p style="margin:0; font-family: Geist, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:16px; line-height:22px; font-weight:600; letter-spacing:0; text-align:center; color:#FFFFFF;">
                 Create your account to get started.
               </p>
             </td>
@@ -58,20 +61,20 @@
 
           <!-- Body -->
           <tr>
-            <td style="padding:32px 56px 8px 56px; font-family: Geist, Arial, Helvetica, sans-serif; font-size:14px; line-height:20px; font-weight:500; letter-spacing:0; color:#000000;">
-              <p style="margin:0 0 16px 0; font-family: Geist, Arial, Helvetica, sans-serif; font-size:14px; line-height:20px; font-weight:500; letter-spacing:0; color:#000000;">
+            <td style="padding:32px 56px 8px 56px; font-family: Geist, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; font-weight:500; letter-spacing:0; color:#000000;">
+              <p style="margin:0 0 16px 0; font-family: Geist, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; font-weight:500; letter-spacing:0; color:#000000;">
                 Hi{{ if .Data.first_name }} {{ .Data.first_name }}{{ else if .Data.firstName }} {{ .Data.firstName }}{{ end }},
               </p>
 
               {{ if eq .Data.role "staff" }}
-              <p style="margin:0 0 16px 0; font-family: Geist, Arial, Helvetica, sans-serif; font-size:14px; line-height:20px; font-weight:500; letter-spacing:0; color:#000000;">
+              <p style="margin:0 0 16px 0; font-family: Geist, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; font-weight:500; letter-spacing:0; color:#000000;">
                 You&rsquo;ve been invited to join <strong style="font-weight:700;">Home Again Furniture Bank</strong>
                 as a staff member. Create your account with
                 <strong style="font-weight:700;">{{ .Email }}</strong>
                 to get started.
               </p>
               {{ else if eq .Data.role "agent" }}
-              <p style="margin:0 0 16px 0; font-family: Geist, Arial, Helvetica, sans-serif; font-size:14px; line-height:20px; font-weight:500; letter-spacing:0; color:#000000;">
+              <p style="margin:0 0 16px 0; font-family: Geist, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; font-weight:500; letter-spacing:0; color:#000000;">
                 You&rsquo;ve been invited to join
                 {{ if .Data.agency_name }}
                 <strong style="font-weight:700;">{{ .Data.agency_name }}</strong>
@@ -84,7 +87,7 @@
                 to get started.
               </p>
               {{ else }}
-              <p style="margin:0 0 16px 0; font-family: Geist, Arial, Helvetica, sans-serif; font-size:14px; line-height:20px; font-weight:500; letter-spacing:0; color:#000000;">
+              <p style="margin:0 0 16px 0; font-family: Geist, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; font-weight:500; letter-spacing:0; color:#000000;">
                 You&rsquo;ve been invited to create an account on
                 <strong style="font-weight:700;">Home Again Furniture Bank</strong>
                 {{ if .Data.agency_name }}
@@ -94,7 +97,7 @@
               </p>
               {{ end }}
 
-              <p style="margin:0 0 16px 0; font-family: Geist, Arial, Helvetica, sans-serif; font-size:14px; line-height:20px; font-weight:500; letter-spacing:0; color:#000000;">
+              <p style="margin:0 0 16px 0; font-family: Geist, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; font-weight:500; letter-spacing:0; color:#000000;">
                 Click the link below to create your account.
               </p>
             </td>
@@ -106,13 +109,13 @@
               <!--[if mso]>
               <v:roundrect xmlns:v="urn:schemas-microsoft-com:vml" xmlns:w="urn:schemas-microsoft-com:office:word" href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/set-password" style="height:48px;v-text-anchor:middle;width:220px;" arcsize="17%" stroke="f" fillcolor="#9E4876">
                 <w:anchorlock/>
-                <center style="color:#FFFFFF;font-family:Geist,Arial,Helvetica,sans-serif;font-size:14px;font-weight:500;">Create Account</center>
+                <center style="color:#FFFFFF;font-family:Geist,-apple-system,'Helvetica Neue',Helvetica,Arial,sans-serif;font-size:14px;font-weight:500;">Create Account</center>
               </v:roundrect>
               <![endif]-->
               <!--[if !mso]><!-- -->
               <a
                 href="{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=invite&next=/set-password"
-                style="display:inline-block; background-color:#9E4876; color:#FFFFFF; font-family: Geist, Arial, Helvetica, sans-serif; font-size:14px; font-weight:500; line-height:48px; letter-spacing:0; text-align:center; text-decoration:none; border-radius:8px; padding:0 36px; mso-padding-alt:0;"
+                style="display:inline-block; background-color:#9E4876; color:#FFFFFF; font-family: Geist, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; font-weight:500; line-height:48px; letter-spacing:0; text-align:center; text-decoration:none; border-radius:8px; padding:0 36px; mso-padding-alt:0;"
               >
                 Create Account
               </a>
@@ -122,8 +125,8 @@
 
           <!-- Sign-off -->
           <tr>
-            <td style="padding:8px 56px 48px 56px; font-family: Geist, Arial, Helvetica, sans-serif; font-size:14px; line-height:20px; font-weight:500; letter-spacing:0; color:#000000;">
-              <p style="margin:0 0 24px 0; font-family: Geist, Arial, Helvetica, sans-serif; font-size:14px; line-height:20px; font-weight:500; letter-spacing:0; color:#000000;">
+            <td style="padding:8px 56px 48px 56px; font-family: Geist, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; font-weight:500; letter-spacing:0; color:#000000;">
+              <p style="margin:0 0 24px 0; font-family: Geist, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:14px; line-height:20px; font-weight:500; letter-spacing:0; color:#000000;">
                 Best,<br />
                 <span style="display:block; height:20px; line-height:20px; font-size:20px;">&nbsp;</span>
                 The Home Again Furniture Bank team
@@ -144,10 +147,10 @@
                       style="display:block; width:90px; max-width:90px; height:auto;"
                     />
                   </td>
-                  <td valign="middle" width="120" style="width:120px; font-family: Geist, Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0;">
-                    <a href="{{ .SiteURL }}/" style="color:#9E4876; font-family: Geist, Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0; text-decoration:none; display:block; margin:0 0 6px 0;">About</a>
-                    <a href="mailto:admin@homeagain.ca" style="color:#9E4876; font-family: Geist, Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0; text-decoration:none; display:block; margin:0 0 6px 0;">Contact Us</a>
-                    <a href="{{ .SiteURL }}/" style="color:#9E4876; font-family: Geist, Arial, Helvetica, sans-serif; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0; text-decoration:none; display:block;">Get Involved</a>
+                  <td valign="middle" width="120" style="width:120px; font-family: Geist, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0;">
+                    <a href="{{ .SiteURL }}/" style="color:#9E4876; font-family: Geist, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0; text-decoration:none; display:block; margin:0 0 6px 0;">About</a>
+                    <a href="mailto:admin@homeagain.ca" style="color:#9E4876; font-family: Geist, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0; text-decoration:none; display:block; margin:0 0 6px 0;">Contact Us</a>
+                    <a href="{{ .SiteURL }}/" style="color:#9E4876; font-family: Geist, -apple-system, 'Helvetica Neue', Helvetica, Arial, sans-serif; font-size:12px; line-height:16px; font-weight:600; letter-spacing:0; text-decoration:none; display:block;">Get Involved</a>
                   </td>
                   <td valign="middle" align="right">
                     <table role="presentation" cellpadding="0" cellspacing="0" border="0" align="right">

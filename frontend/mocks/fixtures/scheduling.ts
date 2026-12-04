@@ -148,6 +148,20 @@ export function createSchedulingStore(today: Date = new Date()) {
     stops.push(makeStop(seed++, "pickup", null));
   }
 
+  /**
+   * Blocking days sends any stops on them back to the To Schedule queue,
+   * with their route cleared, so no stop is left hidden on a closed day.
+   */
+  const unscheduleStopsIn = (start: string, end: string) => {
+    for (const stop of stops) {
+      if (stop.date && start <= stop.date && stop.date <= end) {
+        stop.date = null;
+        stop.route_id = null;
+        stop.route_number = null;
+      }
+    }
+  };
+
   return {
     isBlocked,
 
@@ -234,6 +248,7 @@ export function createSchedulingStore(today: Date = new Date()) {
         reason: input.reason?.trim() || null,
       };
       blocks.push(block);
+      unscheduleStopsIn(block.start_date, block.end_date);
       return { ok: true, data: block };
     },
 
@@ -253,6 +268,7 @@ export function createSchedulingStore(today: Date = new Date()) {
       block.start_date = input.start_date;
       block.end_date = input.end_date;
       block.reason = input.reason?.trim() || null;
+      unscheduleStopsIn(block.start_date, block.end_date);
       return { ok: true, data: block };
     },
 

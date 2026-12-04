@@ -1,8 +1,15 @@
 "use client";
 
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import {
+  useCallback,
+  useEffect,
+  useRef,
+  useState,
+  type ReactNode,
+} from "react";
 import { format, parseISO } from "date-fns";
 
+import { Toast } from "@/common/components/feedback";
 import { cn } from "@/common/lib/utils";
 
 import { SchedulingDndContext, useDroppableDay, type StopMove } from "../dnd";
@@ -11,6 +18,9 @@ import { DayColumn } from "./DayColumn";
 import { DraggableStopCard } from "./DraggableStopCard";
 import { MoveStopDialog } from "./MoveStopDialog";
 import { StopCard, type StopCardStop } from "./StopCard";
+
+/** "Wed, Mar 25" from an ISO date, as in the Move Stop dialog and toast. */
+const dayLabel = (date: string) => format(parseISO(date), "EEE, MMM d");
 
 /** A stop on the board. `routeNumber` is set once it's on a route. */
 export type BoardStop = StopCardStop & {
@@ -41,7 +51,8 @@ type ScheduleDndProviderProps = {
  * Wraps the week board and the To Schedule panel so stops can be dragged
  * between them. Shows the lifted card while dragging, and the Move Stop
  * dialog when a stop that's already on a route is dropped on another day.
- * Cancel leaves the stop where it was.
+ * Cancel leaves the stop where it was; "Move stop" moves it and shows a
+ * "Stop moved" toast in the bottom right.
  */
 export function ScheduleDndProvider({
   stops,
@@ -52,6 +63,14 @@ export function ScheduleDndProvider({
     move: StopMove;
     stop: BoardStop;
   } | null>(null);
+  const [moved, setMoved] = useState<{
+    title: string;
+    description: string;
+  } | null>(null);
+  // Stable, so the toast's auto-dismiss timer isn't restarted every render.
+  const closeToast = useCallback((open: boolean) => {
+    if (!open) setMoved(null);
+  }, []);
 
   const findStop = (stopId: string) => stops.find((stop) => stop.id === stopId);
 
@@ -83,9 +102,28 @@ export function ScheduleDndProvider({
           fromDate={pending.move.from}
           toDate={pending.move.to}
           routeNumber={pending.stop.routeNumber}
-          onConfirm={() => onMoveStop(pending.move)}
+          onConfirm={() => {
+            const { move, stop } = pending;
+            onMoveStop(move);
+            if (!move.from) return;
+            const from = dayLabel(move.from);
+            const to = dayLabel(move.to);
+            setMoved({
+              title: `Stop moved to ${to}`,
+              description: `${stop.donorName} was removed from Route ${stop.routeNumber} on ${from} and now needs a route for ${to}.`,
+            });
+          }}
         />
       ) : null}
+      <Toast
+        variant="default"
+        position="bottom-right"
+        open={moved !== null}
+        onOpenChange={closeToast}
+        title={moved?.title}
+      >
+        {moved?.description}
+      </Toast>
     </SchedulingDndContext>
   );
 }

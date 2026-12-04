@@ -164,6 +164,30 @@ describe("WeekBoard", () => {
     });
   });
 
+  it("shows a Stop moved toast after confirming a move off a route", async () => {
+    renderBoard();
+    mouseDrag("Maria Lopez", WED);
+    await nextTick();
+    fireEvent.click(screen.getByRole("button", { name: "Move stop" }));
+
+    // dnd-kit has its own status region, so find the toast by its slot.
+    const toast = screen
+      .getByText("Stop moved to Wed, Mar 25")
+      .closest('[data-slot="toast"]');
+    expect(toast).toHaveAttribute("role", "status");
+    expect(toast).toHaveTextContent(
+      "Maria Lopez was removed from Route 1 on Mon, Mar 23 and now needs a route for Wed, Mar 25."
+    );
+  });
+
+  it("shows no toast when the move is cancelled", async () => {
+    renderBoard();
+    mouseDrag("Maria Lopez", WED);
+    await nextTick();
+    fireEvent.click(screen.getByRole("button", { name: "Cancel" }));
+    expect(screen.queryByText(/Stop moved to/)).not.toBeInTheDocument();
+  });
+
   it("leaves the stop where it was when the move is cancelled", async () => {
     const onMoveStop = renderBoard();
     mouseDrag("Maria Lopez", WED);

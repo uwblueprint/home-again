@@ -515,6 +515,7 @@ class PickupUpdate(BaseModel):
 class Pickup(PickupBase):
     id: str
     confirmed_at: Optional[datetime] = None
+    moved_from: Optional[date] = None
     created_at: datetime
     updated_at: datetime
 
@@ -554,6 +555,10 @@ class DropoffUpdate(BaseModel):
 
 class Dropoff(DropoffBase):
     id: str
+    # Scheduling can put a drop-off on a day before it's on a route.
+    route_id: Optional[str] = None  # type: ignore[assignment]
+    scheduled_date: Optional[datetime] = None
+    moved_from: Optional[date] = None
     created_at: datetime
     updated_at: datetime
 
@@ -706,6 +711,69 @@ class Referral(ReferralBase):
         if isinstance(v, str):
             return json.loads(v) if v else []
         return v if v is not None else []
+
+    model_config = ConfigDict(from_attributes=True)
+
+
+# ============ Scheduling Schemas ============
+# Shapes match frontend/common/types/scheduling.ts.
+
+# Fields are named `date`, which would shadow the type inside these classes.
+IsoDate = date
+
+
+class ScheduleStopItem(BaseModel):
+    name: str
+    quantity: int
+
+
+class ScheduleStop(BaseModel):
+    """
+    One stop on the Scheduling board: a pickup (one donation) or a dropoff
+    (one referral's items for a day). See services.scheduling for the ids.
+    """
+
+    id: str
+    request_id: str
+    donor_name: str
+    type: Literal["pickup", "dropoff"]
+    items: list[ScheduleStopItem]
+    date: Optional[IsoDate] = None
+    route_id: Optional[str] = None
+    route_number: Optional[int] = None
+    moved_from: Optional[IsoDate] = None
+
+
+class StopDateUpdate(BaseModel):
+    """Schedule or move a stop (a date), or unschedule it (null)."""
+
+    date: Optional[IsoDate]
+
+
+class ScheduleDaySummary(BaseModel):
+    date: IsoDate
+    pickups: int
+    dropoffs: int
+
+
+class BlockedDateCreate(BaseModel):
+    start_date: IsoDate
+    end_date: IsoDate
+    reason: Optional[str] = Field(default=None, max_length=30)
+
+    @field_validator("reason")
+    @classmethod
+    def blank_reason_is_none(cls, v: Optional[str]) -> Optional[str]:
+        if v is None:
+            return None
+        return v.strip() or None
+
+
+BlockedDateUpdate = BlockedDateCreate
+
+
+class BlockedDate(BlockedDateCreate):
+    id: str
 
     model_config = ConfigDict(from_attributes=True)
 

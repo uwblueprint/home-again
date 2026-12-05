@@ -22,6 +22,7 @@ from .me import router as me_router
 from .pickups import router as pickups_router
 from .referrals import router as referrals_router
 from .routes import router as routes_router
+from .scheduling import router as scheduling_router
 
 # Every route under this router requires a valid Bearer token.
 router = APIRouter(dependencies=[Depends(get_current_user)])
@@ -39,6 +40,7 @@ router.include_router(me_router, prefix="/me", tags=["me"])
 router.include_router(pickups_router, prefix="/pickups", tags=["pickups"])
 router.include_router(referrals_router, prefix="/referrals", tags=["referrals"])
 router.include_router(routes_router, prefix="/routes", tags=["routes"])
+router.include_router(scheduling_router, prefix="/scheduling", tags=["scheduling"])
 
 # No auth — health and the anonymous donate form (donor, then donation).
 public_router = APIRouter()

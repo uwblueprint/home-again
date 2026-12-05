@@ -15,7 +15,9 @@
  *   POST   /scheduling/blocked-dates          { start_date, end_date, reason }
  *   PUT    /scheduling/blocked-dates/:id      { start_date, end_date, reason }
  *   DELETE /scheduling/blocked-dates/:id      → 204
- *            400 when end_date is before start_date.
+ *            400 when end_date is before start_date. 409 (POST, PUT) when the
+ *            dates overlap another block. Stops on newly blocked dates go
+ *            back to the To Schedule queue (date, route_id cleared).
  *
  * Types are in common/types/scheduling.ts.
  */
@@ -157,4 +159,11 @@ export async function updateBlockedDate(
 
 export async function deleteBlockedDate(id: string): Promise<void> {
   await apiClient.delete(`/scheduling/blocked-dates/${id}`);
+}
+
+/** The API's `detail` message from a failed request, or `fallback`. */
+export function apiErrorMessage(error: unknown, fallback: string): string {
+  const detail = (error as { response?: { data?: { detail?: unknown } } })
+    ?.response?.data?.detail;
+  return typeof detail === "string" && detail ? detail : fallback;
 }

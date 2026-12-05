@@ -204,4 +204,34 @@ describe("scheduling mock store", () => {
     });
     expect(result.ok).toBe(false);
   });
+
+  it("refuses a block that overlaps an existing one with a 409", () => {
+    const store = createSchedulingStore(TODAY);
+    // The fixture blocks Tue Mar 31 and Apr 13 to 15.
+    const result = store.createBlock({
+      start_date: "2026-03-30",
+      end_date: "2026-04-01",
+    });
+    expect(result).toMatchObject({ ok: false, status: 409 });
+    expect(store.isBlocked("2026-03-30")).toBe(false);
+  });
+
+  it("lets a block be edited without clashing with itself", () => {
+    const store = createSchedulingStore(TODAY);
+    const [first, second] = store.listBlocks();
+
+    expect(
+      store.updateBlock(first.id, {
+        start_date: first.start_date,
+        end_date: first.end_date,
+        reason: "Moved",
+      }).ok
+    ).toBe(true);
+    expect(
+      store.updateBlock(first.id, {
+        start_date: first.start_date,
+        end_date: second.start_date,
+      })
+    ).toMatchObject({ ok: false, status: 409 });
+  });
 });

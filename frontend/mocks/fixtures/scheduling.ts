@@ -103,6 +103,21 @@ export function createSchedulingStore(today: Date = new Date()) {
   const isBlocked = (date: string) =>
     blocks.some((block) => block.start_date <= date && date <= block.end_date);
 
+  /** Another block shares at least one day with start..end. */
+  const overlapsBlock = (start: string, end: string, ignoreId?: string) =>
+    blocks.some(
+      (block) =>
+        block.id !== ignoreId &&
+        block.start_date <= end &&
+        start <= block.end_date
+    );
+
+  const OVERLAP = {
+    ok: false,
+    status: 409,
+    message: "These dates overlap a day that's already blocked",
+  } as const;
+
   const makeStop = (
     seed: number,
     type: ScheduleStopType,
@@ -247,6 +262,7 @@ export function createSchedulingStore(today: Date = new Date()) {
           message: "End date can't be before start date",
         };
       }
+      if (overlapsBlock(input.start_date, input.end_date)) return OVERLAP;
       const block: Block = {
         id: newId("block"),
         start_date: input.start_date,
@@ -271,6 +287,7 @@ export function createSchedulingStore(today: Date = new Date()) {
           message: "End date can't be before start date",
         };
       }
+      if (overlapsBlock(input.start_date, input.end_date, id)) return OVERLAP;
       block.start_date = input.start_date;
       block.end_date = input.end_date;
       block.reason = input.reason?.trim() || null;

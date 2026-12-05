@@ -3,6 +3,7 @@
 from .base import (
     Admin,
     Agency,
+    BlockedDate,
     Agent,
     Client,
     Donation,
@@ -20,6 +21,7 @@ from .base import (
 __all__ = [
     "Admin",
     "Agency",
+    "BlockedDate",
     "Agent",
     "Client",
     "Donation",

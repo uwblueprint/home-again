@@ -28,6 +28,7 @@ import {
   ADMIN_DONORS,
   DONATION_REQUESTS,
   REFERRAL_REQUESTS,
+  ROUTES_SCHEDULING,
 } from "@/common/constants/Routes";
 
 export type AdminSidebarActiveItem =
@@ -62,6 +63,7 @@ const ADMIN_NAV_ITEMS: {
     id: "routes-and-scheduling",
     label: "Routes & Scheduling",
     icon: SidebarRoutesAndSchedulingIcon,
+    href: ROUTES_SCHEDULING,
   },
   { id: "agencies", label: "Agencies", icon: SidebarAgenciesIcon },
   {

@@ -49,9 +49,10 @@ type ScheduleDndProviderProps = {
   /**
    * A stop was dropped on another unblocked day (after the Move Stop
    * dialog, if it was on a route). `from` is null for the To Schedule
-   * queue.
+   * queue. Return a promise to show the "Stop moved" toast only once it
+   * resolves; a rejection shows nothing (the caller reports the error).
    */
-  onMoveStop: (move: StopMove) => void;
+  onMoveStop: (move: StopMove) => void | Promise<unknown>;
   children: ReactNode;
 };
 
@@ -114,14 +115,19 @@ export function ScheduleDndProvider({
           routeNumber={pending.stop.routeNumber}
           onConfirm={() => {
             const { move, stop } = pending;
-            onMoveStop(move);
-            if (!move.from) return;
-            const from = dayLabel(move.from);
-            const to = dayLabel(move.to);
-            setMoved({
-              title: `Stop moved to ${to}`,
-              description: `${stop.donorName} was removed from Route ${stop.routeNumber} on ${from} and now needs a route for ${to}.`,
-            });
+            const { from } = move;
+            if (!from) return;
+            const fromLabel = dayLabel(from);
+            const toLabel = dayLabel(move.to);
+            Promise.resolve(onMoveStop(move)).then(
+              () =>
+                setMoved({
+                  title: `Stop moved to ${toLabel}`,
+                  description: `${stop.donorName} was removed from Route ${stop.routeNumber} on ${fromLabel} and now needs a route for ${toLabel}.`,
+                }),
+              // The caller shows the error; a failed move gets no toast.
+              () => undefined
+            );
           }}
         />
       ) : null}

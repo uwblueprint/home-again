@@ -5,6 +5,7 @@ from sqlalchemy.ext.asyncio import AsyncSession
 
 from ..enums import ReferralItemStatus
 from ..models import Inventory, ReferralItem
+from ..schemas import InventoryHoldSummary, ReferralInventoryHold
 
 # Donate-form type names (lower-cased) that differ from an inventory name.
 # Sized types ("mattress", "boxspring") resolve through SIZED_TYPES instead.
@@ -102,6 +103,47 @@ async def held_counts(db: AsyncSession) -> dict[str, int]:
         .group_by(ReferralItem.inventory_id)
     )
     return {inventory_id: count for inventory_id, count in result.all()}
+
+
+async def holds_by_referral(
+    db: AsyncSession,
+    inventory_ids: list[str],
+    exclude_referral_id: str | None = None,
+) -> dict[str, InventoryHoldSummary]:
+    """Return held totals and referral-level unit counts for requested types."""
+    inventory_ids = list(dict.fromkeys(inventory_ids))
+    query = (
+        select(
+            ReferralItem.inventory_id,
+            ReferralItem.referral_id,
+            func.count(ReferralItem.id).label("units"),
+        )
+        .where(
+            ReferralItem.inventory_id.in_(inventory_ids),
+            ReferralItem.status.in_(HELD_ITEM_STATUSES),
+        )
+        .group_by(ReferralItem.inventory_id, ReferralItem.referral_id)
+        .order_by(ReferralItem.inventory_id, ReferralItem.referral_id)
+    )
+    if exclude_referral_id is not None:
+        query = query.where(ReferralItem.referral_id != exclude_referral_id)
+
+    result = await db.execute(query)
+    holds_by_inventory: dict[str, list[ReferralInventoryHold]] = {
+        inventory_id: [] for inventory_id in inventory_ids
+    }
+    for inventory_id, referral_id, units in result.all():
+        holds_by_inventory[inventory_id].append(
+            ReferralInventoryHold(referral_id=referral_id, units=units)
+        )
+
+    return {
+        inventory_id: InventoryHoldSummary(
+            held=sum(hold.units for hold in holds),
+            holds=holds,
+        )
+        for inventory_id, holds in holds_by_inventory.items()
+    }
 
 
 def with_counts(item: Inventory, held: int) -> dict:

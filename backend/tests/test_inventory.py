@@ -59,6 +59,9 @@ async def test_inventory_needs_a_login(unauthenticated_client, inventory):
     client, _app = unauthenticated_client
     assert (await client.get("/api/inventory")).status_code == 401
     assert (await client.get("/api/inventory/sofa-couch")).status_code == 401
+    assert (
+        await client.get("/api/inventory/holds", params={"inventory_ids": "sofa-couch"})
+    ).status_code == 401
 
 
 async def test_gets_one_item_type(client, inventory):
@@ -192,6 +195,181 @@ async def schedule(client, item, route):
     return await client.post(
         "/api/dropoffs", json={"route_id": route["id"], "referral_item_id": item["id"]}
     )
+
+
+async def referral_with_inventory_request(
+    client, inventory_id, name, quantity=1, size=None
+):
+    person = await client.post(
+        "/api/clients",
+        json={
+            "first_name": "Hold",
+            "last_name": "Test",
+            "birthday": "1990-01-01",
+            "family_type": "single",
+            "num_children": 0,
+            "num_adults": 1,
+        },
+    )
+    item = {"item": name, "inventory_id": inventory_id, "quantity": quantity}
+    if size is not None:
+        item["size"] = size
+    response = await client.post(
+        "/api/referrals",
+        json={
+            "client_id": person.json()["id"],
+            "address_line_1": "1 Test St",
+            "city": "St. John's",
+            "status": "pending",
+            "requested_items": [item],
+        },
+    )
+    assert response.status_code == 201, response.text
+    return response.json()
+
+
+async def approve_all_items(client, referral):
+    for item in referral["items"]:
+        response = await approve(client, referral, item)
+        assert response.status_code == 200, response.text
+
+
+async def test_holds_returns_zeroes_for_inventory_ids_without_holds(client, inventory):
+    response = await client.get(
+        "/api/inventory/holds",
+        params=[
+            ("inventory_ids", "sofa-couch"),
+            ("inventory_ids", "mattress-only-queen"),
+        ],
+    )
+    assert response.status_code == 200, response.text
+    assert response.json() == {
+        "sofa-couch": {"held": 0, "holds": []},
+        "mattress-only-queen": {"held": 0, "holds": []},
+    }
+
+
+async def test_holds_include_only_approved_and_scheduled_units(
+    client, db_session, inventory
+):
+    await set_quantity(db_session, "sofa-couch", 10)
+    _, _, _ = await approved_sofa_request(client)
+
+    _, scheduled_item, route = await approved_sofa_request(client)
+    scheduled = await schedule(client, scheduled_item, route)
+    assert scheduled.status_code == 201, scheduled.text
+
+    _, _, _ = await approved_sofa_request(client, approve_it=False)
+
+    _, rejected_item, _ = await approved_sofa_request(client, approve_it=False)
+    rejected = await client.post(
+        f"/api/referrals/{rejected_item['referral_id']}/items/{rejected_item['id']}/reject",
+        json={},
+    )
+    assert rejected.status_code == 200, rejected.text
+
+    _, delivered_item, route = await approved_sofa_request(client)
+    dropoff = await schedule(client, delivered_item, route)
+    assert dropoff.status_code == 201, dropoff.text
+    delivered = await client.post(f"/api/dropoffs/{dropoff.json()['id']}/deliver")
+    assert delivered.status_code == 200, delivered.text
+
+    response = await client.get(
+        "/api/inventory/holds", params={"inventory_ids": "sofa-couch"}
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["sofa-couch"]["held"] == 2
+    assert len(response.json()["sofa-couch"]["holds"]) == 2
+
+
+async def test_holds_groups_multiple_units_from_one_referral(
+    client, db_session, inventory
+):
+    await set_quantity(db_session, "sofa-couch", 3)
+    referral = await referral_with_inventory_request(
+        client, "sofa-couch", "Sofa/Couch", quantity=3
+    )
+    await approve_all_items(client, referral)
+
+    response = await client.get(
+        "/api/inventory/holds", params={"inventory_ids": "sofa-couch"}
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["sofa-couch"] == {
+        "held": 3,
+        "holds": [{"referral_id": referral["id"], "units": 3}],
+    }
+
+
+async def test_holds_can_exclude_one_referral(client, db_session, inventory):
+    await set_quantity(db_session, "sofa-couch", 2)
+    first, first_item, _ = await approved_sofa_request(client)
+    second, second_item, _ = await approved_sofa_request(client)
+
+    response = await client.get(
+        "/api/inventory/holds",
+        params={
+            "inventory_ids": "sofa-couch",
+            "exclude_referral_id": first["id"],
+        },
+    )
+    assert response.status_code == 200, response.text
+    assert response.json()["sofa-couch"] == {
+        "held": 1,
+        "holds": [{"referral_id": second["id"], "units": 1}],
+    }
+
+
+async def test_holds_returns_multiple_inventory_types_in_one_request(
+    client, db_session, inventory
+):
+    await set_quantity(db_session, "sofa-couch", 1)
+    sofa, sofa_item, _ = await approved_sofa_request(client)
+    mattress = await referral_with_inventory_request(
+        client, "mattress-only-queen", "Mattress Only", size="Queen"
+    )
+    await approve_all_items(client, mattress)
+
+    response = await client.get(
+        "/api/inventory/holds",
+        params=[
+            ("inventory_ids", "sofa-couch"),
+            ("inventory_ids", "mattress-only-queen"),
+        ],
+    )
+    assert response.status_code == 200, response.text
+    assert response.json() == {
+        "sofa-couch": {
+            "held": 1,
+            "holds": [{"referral_id": sofa["id"], "units": 1}],
+        },
+        "mattress-only-queen": {
+            "held": 1,
+            "holds": [{"referral_id": mattress["id"], "units": 1}],
+        },
+    }
+
+
+async def test_holds_match_inventory_held_count(client, db_session, inventory):
+    await set_quantity(db_session, "sofa-couch", 2)
+    await approved_sofa_request(client)
+    await approved_sofa_request(client)
+
+    response = await client.get(
+        "/api/inventory/holds", params={"inventory_ids": "sofa-couch"}
+    )
+    assert response.status_code == 200, response.text
+    assert (
+        response.json()["sofa-couch"]["held"]
+        == (await counts_of(client, "sofa-couch"))[1]
+    )
+
+
+async def test_holds_requires_at_least_one_inventory_id(client, inventory):
+    assert (await client.get("/api/inventory/holds")).status_code == 422
+    assert (
+        await client.get("/api/inventory/holds", params={"inventory_ids": ""})
+    ).status_code == 422
 
 
 async def test_approving_holds_a_unit(client, db_session, inventory):

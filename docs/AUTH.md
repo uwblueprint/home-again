@@ -139,6 +139,10 @@ Hand-coded email-safe HTML for Supabase Auth lives in [`supabase/templates/`](..
 
 Buttons point at `{{ .SiteURL }}/auth/confirm?token_hash={{ .TokenHash }}&type=…&next=/set-password` (not a `supabase.co` verify URL). The logo is the PNG at `frontend/public/email/hafb-logo.png`, referenced as `{{ .SiteURL }}/email/hafb-logo.png`.
 
+### `/auth/confirm`
+
+Email links land on [`frontend/app/auth/confirm`](../frontend/app/auth/confirm). The page reads `token_hash`, `type` (`invite` | `recovery`), and `next`, then shows **Continue**. `supabase.auth.verifyOtp` runs only on that click (not on load), so email scanners cannot consume the token. On success it redirects to a same-origin relative `next` path only (`https://evil.com` and `//…` fall back to `/set-password`). Expired or used links show an error with a path to request a new link.
+
 Push subjects + HTML to a project (typically **hafb-dev**) with [`scripts/push_email_templates.py`](../scripts/push_email_templates.py). See [`supabase/templates/README.md`](../supabase/templates/README.md) for env vars (`SUPABASE_ACCESS_TOKEN`, `SUPABASE_PROJECT_REF`).
 
 ### API references

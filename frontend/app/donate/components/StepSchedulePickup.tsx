@@ -1,7 +1,6 @@
 "use client";
 
 import React, { useState } from "react";
-import { CircleAlert } from "lucide-react";
 import {
   useDonationForm,
   type PickupAddress,

@@ -15,6 +15,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import apiClient from "@/common/lib/apiClient";
 import type {
+  Admin,
   AgencyRecord,
   AgentRecord,
   Client,
@@ -28,10 +29,71 @@ import type {
   DonorListItem,
   Furniture,
   Referral,
+  UpdateAdminInput,
   UpdateAgencyInput,
   UpdateClientInput,
   UpdateDonorInput,
 } from "@/common/types";
+
+/**
+ * Fetch all admins
+ */
+export function useAdmins() {
+  return useQuery({
+    queryKey: ["admins"],
+    queryFn: async () => {
+      const response = await apiClient.get<Admin[]>("/admins");
+      return response.data;
+    },
+    staleTime: 1000 * 60 * 5,
+    refetchOnMount: "always",
+  });
+}
+
+/**
+ * Update an admin, e.g. to change their role.
+ *
+ * Takes the admin ID per-call (rather than binding one hook per row), since
+ * it's used from a table of many admins. Invalidates the admins query cache
+ * after success.
+ */
+export function useUpdateAdmin() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async ({
+      adminId,
+      data,
+    }: {
+      adminId: string;
+      data: UpdateAdminInput;
+    }) => {
+      const response = await apiClient.put<Admin>(`/admins/${adminId}`, data);
+      return response.data;
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admins"] });
+    },
+  });
+}
+
+/**
+ * Delete an admin by ID
+ *
+ * Invalidates the admins query cache after success.
+ */
+export function useDeleteAdmin() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (adminId: string) => {
+      await apiClient.delete(`/admins/${adminId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admins"] });
+    },
+  });
+}
 
 /**
  * Fetch all agencies

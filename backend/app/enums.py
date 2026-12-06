@@ -32,6 +32,11 @@ class ImmigrationStatusEnum(str, enum.Enum):
     CANADIAN_CITIZEN = "Canadian citizen"
 
 
+class AdminRoleEnum(str, enum.Enum):
+    ADMIN = "admin"
+    SUPERADMIN = "superadmin"
+
+
 # ---------------------------------------------------------------------------
 # Client / family
 # ---------------------------------------------------------------------------

@@ -20,9 +20,7 @@ depends_on = None
 def upgrade():
     op.add_column(
         "admins",
-        sa.Column(
-            "role", sa.String(length=20), nullable=False, server_default="admin"
-        ),
+        sa.Column("role", sa.String(length=20), nullable=False, server_default="admin"),
     )
 
 

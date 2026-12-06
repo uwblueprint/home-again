@@ -21,6 +21,7 @@ from typing import Any, Literal, Optional
 from pydantic import BaseModel, ConfigDict, Field, field_validator, model_validator
 
 from .enums import (
+    AdminRoleEnum,
     DonationReviewStatus,
     DonationStatus,
     DonationTypeEnum,
@@ -60,6 +61,7 @@ class AdminBase(BaseModel):
     last_name: str
     email: str
     phone_number: str
+    role: AdminRoleEnum = AdminRoleEnum.ADMIN
 
 
 class AdminCreate(AdminBase):
@@ -72,6 +74,7 @@ class AdminUpdate(BaseModel):
     email: Optional[str] = None
     phone_number: Optional[str] = None
     supabase_user_id: Optional[str] = None
+    role: Optional[AdminRoleEnum] = None
 
 
 class Admin(AdminBase):

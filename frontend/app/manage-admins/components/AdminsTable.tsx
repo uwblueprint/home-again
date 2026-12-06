@@ -5,12 +5,15 @@ import { useState } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/common/components/ui/tabs";
 import { ActiveAdminsTable } from "./ActiveAdminsTable";
 import { InvitedAdminsTable } from "./InvitedAdminsTable";
-import type { ActiveAdminRow } from "./ActiveAdminsTableColumns";
+import type {
+  ActiveAdminColumnHandlers,
+  ActiveAdminRow,
+} from "./ActiveAdminsTableColumns";
 import type { InvitedAdminRow } from "./InvitedAdminsTableColumns";
 
 type AdminTab = "active" | "invited";
 
-interface AdminsTableProps {
+interface AdminsTableProps extends Partial<ActiveAdminColumnHandlers> {
   activeAdmins: ActiveAdminRow[];
   invitedAdmins: InvitedAdminRow[];
   loading?: boolean;
@@ -22,6 +25,8 @@ export function AdminsTable({
   invitedAdmins,
   loading = false,
   error = null,
+  onChangeRole,
+  onDelete,
 }: AdminsTableProps) {
   const [tab, setTab] = useState<AdminTab>("active");
 
@@ -47,6 +52,8 @@ export function AdminsTable({
           data={activeAdmins}
           loading={loading}
           error={error}
+          onChangeRole={onChangeRole}
+          onDelete={onDelete}
         />
       ) : (
         <InvitedAdminsTable

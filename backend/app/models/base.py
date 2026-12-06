@@ -52,6 +52,7 @@ class Admin(Base):
     last_name = Column(String(100), nullable=False)
     email = Column(String(255), unique=True, nullable=False)
     phone_number = Column(String(20), nullable=False)
+    role = Column(String(20), nullable=False, default="admin", server_default="admin")
     created_at = Column(
         DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None)
     )

@@ -86,7 +86,14 @@ REFERRALS = tuple(
             is_priority=True,
             priority_description="Urgent move-in date.",
             items=[
-                {"id": "bed", "name": "Bed frame", "quantity": 1, "stock": 8},
+                {
+                    "id": "bed",
+                    "name": "Bed frame",
+                    "quantity": 1,
+                    "stock": 8,
+                    "reviewed": True,
+                    "approved": True,
+                },
                 {"id": "mattress", "name": "Mattress", "quantity": 1, "stock": 3},
             ],
         ),
@@ -100,14 +107,39 @@ REFERRALS = tuple(
                 {"id": "nightstand", "name": "Nightstand", "quantity": 2, "stock": 1}
             ],
         ),
-        make_referral(3, 3, "pending", datetime(2026, 11, 7, 9, 45), agent_id=None),
+        make_referral(
+            3,
+            3,
+            "pending",
+            datetime(2026, 11, 7, 9, 45),
+            agent_id=None,
+            items=[
+                {
+                    "id": "sofa",
+                    "name": "Sofa",
+                    "quantity": 1,
+                    "stock": 3,
+                    "reviewed": True,
+                    "approved": True,
+                }
+            ],
+        ),
         make_referral(
             4,
             4,
             "pending",
             datetime(2026, 11, 6, 11, 10),
             agent_id=AGENT_ONE_ID,
-            items=[{"id": "sofa", "name": "Sofa", "quantity": 1, "stock": 2}],
+            items=[
+                {
+                    "id": "sofa",
+                    "name": "Sofa",
+                    "quantity": 1,
+                    "stock": 3,
+                    "reviewed": True,
+                    "approved": True,
+                }
+            ],
         ),
         make_referral(
             5,
@@ -125,10 +157,33 @@ REFERRALS = tuple(
             "pending",
             datetime(2026, 11, 4, 8, 5),
             agent_id=AGENT_ONE_ID,
-            items=[{"id": "dresser", "name": "Dresser", "quantity": 1, "stock": 4}],
+            items=[
+                {
+                    "id": "dresser",
+                    "name": "Dresser",
+                    "quantity": 1,
+                    "stock": 4,
+                    "reviewed": True,
+                    "approved": True,
+                }
+            ],
         ),
         make_referral(
-            7, 7, "pending", datetime(2026, 11, 3, 13, 0), agent_id=AGENT_TWO_ID
+            7,
+            7,
+            "pending",
+            datetime(2026, 11, 3, 13, 0),
+            agent_id=AGENT_TWO_ID,
+            items=[
+                {
+                    "id": "chair",
+                    "name": "Chair",
+                    "quantity": 1,
+                    "stock": 6,
+                    "reviewed": True,
+                    "approved": True,
+                }
+            ],
         ),
         make_referral(
             8,
@@ -246,6 +301,8 @@ REFERRALS = tuple(
                     "name": "Bookshelf",
                     "quantity": 1,
                     "stock": 3,
+                    "reviewed": True,
+                    "approved": True,
                 }
             ],
         ),

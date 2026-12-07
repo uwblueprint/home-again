@@ -5,6 +5,7 @@
 
 export const HOME_PAGE = "/";
 export const LOGIN_PAGE = "/login";
+export const AUTH_CONFIRM = "/auth/confirm";
 export const SET_PASSWORD = "/set-password";
 export const RESET_PASSWORD = "/reset-password";
 export const ACCOUNT_SETUP = "/account-setup";

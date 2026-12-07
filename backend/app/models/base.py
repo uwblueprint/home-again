@@ -308,6 +308,9 @@ class Pickup(Base):
     route_id = Column(String(36), ForeignKey("routes.id"), nullable=True)
     donation_id = Column(String(36), ForeignKey("donations.id"), nullable=True)
     scheduled_date = Column(DateTime, nullable=True)
+    # The day it was on when it was moved off its route to another day, so the
+    # Scheduling board can show "needs a route". Cleared when it's unscheduled.
+    moved_from = Column(Date, nullable=True)
     note = Column(Text, nullable=True)
     # Set when the donor has been sent — and the admin has confirmed — the date.
     confirmed_at = Column(DateTime, nullable=True)
@@ -585,12 +588,19 @@ class Dropoff(Base):
     Points at the ReferralItem being delivered. Which physical piece goes out
     isn't tracked; scheduling only lowers the inventory count for the type.
     furniture_id predates referral items and is optional.
+
+    Scheduling puts a drop-off on a day (scheduled_date) before dispatch
+    assigns it to a route, so route_id is optional. Its day is scheduled_date,
+    or its route's date when that's unset.
     """
 
     __tablename__ = "dropoffs"
 
     id = Column(String(36), primary_key=True, default=generate_uuid)
-    route_id = Column(String(36), ForeignKey("routes.id"), nullable=False)
+    route_id = Column(String(36), ForeignKey("routes.id"), nullable=True)
+    scheduled_date = Column(DateTime, nullable=True)
+    # See Pickup.moved_from.
+    moved_from = Column(Date, nullable=True)
     furniture_id = Column(String(36), ForeignKey("furniture.id"), nullable=True)
     referral_id = Column(String(36), ForeignKey("referrals.id"), nullable=True)
     referral_item_id = Column(
@@ -613,3 +623,37 @@ class Dropoff(Base):
     furniture = relationship("Furniture", back_populates="dropoff")
     referral = relationship("Referral", back_populates="dropoffs")
     referral_item = relationship("ReferralItem", back_populates="dropoff")
+
+
+# ---------------------------------------------------------------------------
+# BlockedDate
+# ---------------------------------------------------------------------------
+
+BLOCKED_DATE_REASON_MAX_LENGTH = 30
+
+
+class BlockedDate(Base):
+    """
+    Days the team can't run routes, inclusive (a single day has start = end).
+    Nothing can be scheduled on them, and blocks never overlap.
+    """
+
+    __tablename__ = "blocked_dates"
+    __table_args__ = (
+        CheckConstraint(
+            "end_date >= start_date", name="ck_blocked_dates_end_after_start"
+        ),
+    )
+
+    id = Column(String(36), primary_key=True, default=generate_uuid)
+    start_date = Column(Date, nullable=False)
+    end_date = Column(Date, nullable=False)
+    reason = Column(String(BLOCKED_DATE_REASON_MAX_LENGTH), nullable=True)
+    created_at = Column(
+        DateTime, default=lambda: datetime.now(timezone.utc).replace(tzinfo=None)
+    )
+    updated_at = Column(
+        DateTime,
+        default=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
+        onupdate=lambda: datetime.now(timezone.utc).replace(tzinfo=None),
+    )

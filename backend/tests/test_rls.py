@@ -13,6 +13,7 @@ EXPECTED_TABLES = {
     "admins",
     "agencies",
     "agents",
+    "blocked_dates",
     "donors",
     "donations",
     "clients",

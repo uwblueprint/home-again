@@ -1,4 +1,5 @@
 import { http, HttpResponse } from "msw";
+import { adminsHandlers } from "./handlers/admins";
 import { agenciesHandlers } from "./handlers/agencies";
 import { agentsHandlers } from "./handlers/agents";
 import { clientsHandlers } from "./handlers/clients";
@@ -17,6 +18,7 @@ const fallbackHandler = http.all(`${MOCK_API_URL}/*`, ({ request }) => {
 });
 
 export const handlers = [
+  ...adminsHandlers,
   ...agenciesHandlers,
   ...agentsHandlers,
   ...clientsHandlers,

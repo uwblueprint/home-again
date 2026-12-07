@@ -9,7 +9,8 @@ export {
   type AdminActionsMenuProps,
 } from "./AdminActionsMenu";
 export {
-  activeAdminColumns,
+  getActiveAdminColumns,
+  type ActiveAdminColumnHandlers,
   type ActiveAdminRow,
 } from "./ActiveAdminsTableColumns";
 export { InvitedAdminsTable } from "./InvitedAdminsTable";

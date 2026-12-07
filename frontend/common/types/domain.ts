@@ -17,6 +17,7 @@ export interface Admin {
   email: string | null;
   first_name: string;
   last_name: string;
+  role: "admin" | "superadmin";
   created_at: string;
   updated_at: string;
 }

@@ -18,6 +18,10 @@ export interface CreateAgencyInput {
   program?: string | null;
 }
 
+export interface UpdateAdminInput {
+  role?: "admin" | "superadmin";
+}
+
 export interface UpdateAgencyInput {
   name?: string;
   address_line_1?: string;

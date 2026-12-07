@@ -26,3 +26,4 @@ export const REFERRAL_REQUESTS = "/client-referrals";
 export const REFERRAL_REQUEST = (id: string) => `${REFERRAL_REQUESTS}/${id}`;
 export const ADMIN_DONORS = "/admin/donors";
 export const ADMIN_DONOR = (id: string) => `/admin/donors/${id}`;
+export const ROUTES_SCHEDULING = "/routes-scheduling";

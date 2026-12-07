@@ -75,8 +75,7 @@ const DAYS: WeekBoardDay[] = [
   { date: "2026-03-25", stops: [] },
 ];
 
-function renderBoard(selectedDate?: string) {
-  const onMoveStop = jest.fn();
+function renderBoard(selectedDate?: string, onMoveStop: jest.Mock = jest.fn()) {
   render(
     <ScheduleDndProvider
       stops={[onRoute, offRoute, queued]}
@@ -172,13 +171,27 @@ describe("WeekBoard", () => {
     fireEvent.click(screen.getByRole("button", { name: "Move stop" }));
 
     // dnd-kit has its own status region, so find the toast by its slot.
-    const toast = screen
-      .getByText("Stop moved to Wed, Mar 25")
-      .closest('[data-slot="toast"]');
+    // It waits for onMoveStop's result, so it shows a tick later.
+    const toast = (
+      await screen.findByText("Stop moved to Wed, Mar 25")
+    ).closest('[data-slot="toast"]');
     expect(toast).toHaveAttribute("role", "status");
     expect(toast).toHaveTextContent(
       "Maria Lopez was removed from Route 1 on Mon, Mar 23 and now needs a route for Wed, Mar 25."
     );
+  });
+
+  it("shows no Stop moved toast when the move fails", async () => {
+    renderBoard(undefined, jest.fn().mockRejectedValue(new Error("409")));
+    mouseDrag("Maria Lopez", WED);
+    await nextTick();
+    await act(async () => {
+      fireEvent.click(screen.getByRole("button", { name: "Move stop" }));
+    });
+
+    expect(
+      screen.queryByText("Stop moved to Wed, Mar 25")
+    ).not.toBeInTheDocument();
   });
 
   it("marks a stop moved off its route as needing a route", () => {

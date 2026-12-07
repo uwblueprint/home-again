@@ -1,5 +1,10 @@
-import { useMutation, useQuery, useQueryClient } from "@tanstack/react-query";
-import { format } from "date-fns";
+import {
+  useMutation,
+  useQueries,
+  useQuery,
+  useQueryClient,
+} from "@tanstack/react-query";
+import { eachMonthOfInterval, format, parseISO } from "date-fns";
 
 import type { ScheduleStopType } from "@/common/types";
 
@@ -56,6 +61,35 @@ export function useUnscheduledStops(type?: ScheduleStopType, search?: string) {
     queryKey: schedulingKeys.unscheduled(type, query),
     queryFn: () => fetchUnscheduledStops(type, query),
     placeholderData: (previous) => previous,
+  });
+}
+
+/**
+ * Stops scheduled from `startDate` to `endDate` (ISO, inclusive), summed from
+ * the month summaries, so a range can cross months. 0 while either is empty.
+ */
+export function useStopCountBetween(startDate: string, endDate: string) {
+  const months =
+    startDate && endDate && startDate <= endDate
+      ? eachMonthOfInterval({
+          start: parseISO(startDate),
+          end: parseISO(endDate),
+        }).map(toMonth)
+      : [];
+  return useQueries({
+    queries: months.map((month) => ({
+      queryKey: schedulingKeys.month(month),
+      queryFn: () => fetchMonthSummary(month),
+    })),
+    combine: (results) =>
+      results.reduce(
+        (total, result) =>
+          total +
+          (result.data ?? [])
+            .filter((day) => startDate <= day.date && day.date <= endDate)
+            .reduce((sum, day) => sum + day.pickups + day.dropoffs, 0),
+        0
+      ),
   });
 }
 

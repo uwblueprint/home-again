@@ -2,7 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { startOfToday } from "date-fns";
-import { Trash2Icon } from "lucide-react";
+import { Trash2Icon, TriangleAlertIcon } from "lucide-react";
 
 import {
   DatePicker,
@@ -10,6 +10,7 @@ import {
   TextareaWithCount,
 } from "@/common/components/forms";
 import {
+  Alert,
   Button,
   Dialog,
   DialogBody,
@@ -41,9 +42,24 @@ type BlockAvailabilityDialogProps = {
   onOpenChange: (open: boolean) => void;
   /** The block being edited. Leave out to create a new one. */
   block?: { startDate: string; endDate: string; reason?: string | null };
+  /**
+   * Save was pressed with valid dates. The dialog stays open: close it once
+   * the save succeeds, or pass `error` to show why it didn't.
+   */
   onSave: (values: BlockAvailabilityValues) => void;
   /** Edit only: shows "Delete Block". */
   onDelete?: () => void;
+  /**
+   * Called with the dates picked so far (end = start for a single date),
+   * or empty strings while they're incomplete. Use it to count `stopsToMove`.
+   */
+  onDatesChange?: (startDate: string, endDate: string) => void;
+  /** Stops on the picked dates; when above 0, warns they'll be unscheduled. */
+  stopsToMove?: number;
+  /** Why the last save failed, e.g. the dates overlap another block. */
+  error?: string | null;
+  /** Disables Save while a save is in flight. */
+  saving?: boolean;
 };
 
 const COPY = {
@@ -70,6 +86,10 @@ export function BlockAvailabilityDialog({
   block,
   onSave,
   onDelete,
+  onDatesChange,
+  stopsToMove = 0,
+  error,
+  saving = false,
 }: BlockAvailabilityDialogProps) {
   const isEdit = Boolean(block);
   const [mode, setMode] = useState<BlockMode>("single");
@@ -97,6 +117,12 @@ export function BlockAvailabilityDialog({
     mode === "single"
       ? startDate !== ""
       : startDate !== "" && endDate !== "" && endDate >= startDate;
+
+  const rangeStart = isValid ? startDate : "";
+  const rangeEnd = isValid ? (mode === "single" ? startDate : endDate) : "";
+  useEffect(() => {
+    onDatesChange?.(rangeStart, rangeEnd);
+  }, [onDatesChange, rangeStart, rangeEnd]);
 
   const save = () => {
     if (!isValid) return;
@@ -168,6 +194,19 @@ export function BlockAvailabilityDialog({
               counterClassName="text-paragraph-small"
             />
           </FormField>
+
+          {stopsToMove > 0 ? (
+            <Alert
+              variant="warning"
+              icon={TriangleAlertIcon}
+              className="border-border bg-background text-foreground"
+            >
+              {stopsToMove === 1
+                ? "1 stop on these dates will move back to To Schedule."
+                : `${stopsToMove} stops on these dates will move back to To Schedule.`}
+            </Alert>
+          ) : null}
+          {error ? <Alert variant="destructive">{error}</Alert> : null}
         </DialogBody>
         <DialogFooter className="sm:justify-between">
           {isEdit && onDelete ? (
@@ -190,9 +229,9 @@ export function BlockAvailabilityDialog({
             <DialogClose render={<Button variant="outline" />}>
               Cancel
             </DialogClose>
-            <DialogClose render={<Button disabled={!isValid} onClick={save} />}>
+            <Button disabled={!isValid || saving} onClick={save}>
               Save Block
-            </DialogClose>
+            </Button>
           </div>
         </DialogFooter>
       </DialogContent>

@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useState } from "react";
+import { useCallback, useMemo, useState } from "react";
 
 import {
   AdminsTable,
@@ -8,26 +8,33 @@ import {
   ChangeRoleDialog,
   DeleteAdminDialog,
   DeleteExpiredInviteDialog,
-  MOCK_ACTIVE_ADMINS,
   MOCK_INVITED_ADMINS,
   ResendInviteDialog,
   type ActiveAdminRow,
   type AdminRole,
   type InvitedAdminRow,
 } from "@/app/manage-admins/components";
+import { useAdmins, useDeleteAdmin } from "@/common/hooks/useApi";
+import type { Admin } from "@/common/types";
+
+/**
+ * The backend has no admin roles yet, so every admin from the API shows with
+ * this role, and a role change only lasts until the page reloads.
+ */
+const DEFAULT_ROLE: AdminRole = "admin";
 
 /** How long a resent invite stays open, per the "Invite resent" notice. */
 const INVITE_LIFETIME_HOURS = 24;
 
 /**
- * There's no admin API yet, so the page edits local copies of the mock rows
- * and waits briefly in place of a request, so the dialogs' saving states show.
+ * Role changes and invites have no API yet, so they edit local state and
+ * wait briefly in place of a request, so the dialogs' saving states show.
  */
 const MOCK_LATENCY_MS = 600;
 const simulateRequest = () =>
   new Promise<void>((resolve) => setTimeout(resolve, MOCK_LATENCY_MS));
 
-/** The dialogs take first and last names; the rows hold one full name. */
+/** Invite rows hold one full name; the dialogs take first and last names. */
 function splitName(name: string) {
   const [firstName = "", ...rest] = name.trim().split(/\s+/);
   return { firstName, lastName: rest.join(" ") };
@@ -36,21 +43,60 @@ function splitName(name: string) {
 const otherRole = (role: AdminRole): AdminRole =>
   role === "superadmin" ? "admin" : "superadmin";
 
+function toActiveAdminRow(admin: Admin, role: AdminRole): ActiveAdminRow {
+  return {
+    id: admin.id,
+    name: `${admin.first_name} ${admin.last_name}`,
+    role,
+    email: admin.email ?? "",
+  };
+}
+
+/** Who a dialog is about, copied when it opens. */
+type DialogTarget = {
+  id: string;
+  firstName: string;
+  lastName: string;
+  email: string;
+};
+
 /**
- * The open dialog and the row it was opened for. The row is a snapshot, so
- * the dialog keeps its text after the row changes or leaves the table.
+ * The open dialog and a snapshot of its target, so the dialog keeps its text
+ * after the row changes or leaves the table.
  */
 type AdminDialog =
-  | { kind: "changeRole"; admin: ActiveAdminRow; role: AdminRole }
-  | { kind: "deleteAdmin"; admin: ActiveAdminRow }
+  | { kind: "changeRole"; target: DialogTarget; role: AdminRole }
+  | { kind: "deleteAdmin"; target: DialogTarget }
   | {
       kind: "resendInvite" | "cancelInvite" | "deleteExpiredInvite";
-      invite: InvitedAdminRow;
+      target: DialogTarget;
     };
 
+function inviteTarget(invite: InvitedAdminRow): DialogTarget {
+  return { id: invite.id, email: invite.email, ...splitName(invite.name) };
+}
+
 export default function ManageAdminsPage() {
-  const [activeAdmins, setActiveAdmins] = useState(MOCK_ACTIVE_ADMINS);
+  const { data: admins, isLoading, error } = useAdmins();
+  const deleteAdmin = useDeleteAdmin();
+
+  const [roleOverrides, setRoleOverrides] = useState<Record<string, AdminRole>>(
+    {}
+  );
   const [invitedAdmins, setInvitedAdmins] = useState(MOCK_INVITED_ADMINS);
+
+  // Memoized: a new array would reset the table to page 1.
+  const activeAdmins = useMemo(
+    () =>
+      (admins ?? []).map((admin) =>
+        toActiveAdminRow(admin, roleOverrides[admin.id] ?? DEFAULT_ROLE)
+      ),
+    [admins, roleOverrides]
+  );
+  const adminsById = useMemo(
+    () => new Map((admins ?? []).map((admin) => [admin.id, admin])),
+    [admins]
+  );
 
   // Kept after closing, so the dialog's text doesn't change while it fades.
   const [dialog, setDialog] = useState<AdminDialog | null>(null);
@@ -61,44 +107,61 @@ export default function ManageAdminsPage() {
     setDialogOpen(true);
   }, []);
 
+  const adminTarget = useCallback(
+    (row: ActiveAdminRow): DialogTarget => {
+      const admin = adminsById.get(row.id);
+      return {
+        id: row.id,
+        email: row.email,
+        ...(admin
+          ? { firstName: admin.first_name, lastName: admin.last_name }
+          : splitName(row.name)),
+      };
+    },
+    [adminsById]
+  );
+
   const activeAdminActions = {
     onChangeRole: useCallback(
-      (admin: ActiveAdminRow) =>
-        openDialog({ kind: "changeRole", admin, role: otherRole(admin.role) }),
-      [openDialog]
+      (row: ActiveAdminRow) =>
+        openDialog({
+          kind: "changeRole",
+          target: adminTarget(row),
+          role: otherRole(row.role),
+        }),
+      [openDialog, adminTarget]
     ),
     onDelete: useCallback(
-      (admin: ActiveAdminRow) => openDialog({ kind: "deleteAdmin", admin }),
-      [openDialog]
+      (row: ActiveAdminRow) =>
+        openDialog({ kind: "deleteAdmin", target: adminTarget(row) }),
+      [openDialog, adminTarget]
     ),
   };
 
   const invitedAdminActions = {
     onResend: useCallback(
-      (invite: InvitedAdminRow) => openDialog({ kind: "resendInvite", invite }),
+      (invite: InvitedAdminRow) =>
+        openDialog({ kind: "resendInvite", target: inviteTarget(invite) }),
       [openDialog]
     ),
     onCancel: useCallback(
-      (invite: InvitedAdminRow) => openDialog({ kind: "cancelInvite", invite }),
+      (invite: InvitedAdminRow) =>
+        openDialog({ kind: "cancelInvite", target: inviteTarget(invite) }),
       [openDialog]
     ),
     onDeleteExpired: useCallback(
       (invite: InvitedAdminRow) =>
-        openDialog({ kind: "deleteExpiredInvite", invite }),
+        openDialog({
+          kind: "deleteExpiredInvite",
+          target: inviteTarget(invite),
+        }),
       [openDialog]
     ),
   };
 
   const changeRole = async (id: string, role: AdminRole) => {
     await simulateRequest();
-    setActiveAdmins((admins) =>
-      admins.map((admin) => (admin.id === id ? { ...admin, role } : admin))
-    );
-  };
-
-  const deleteAdmin = async (id: string) => {
-    await simulateRequest();
-    setActiveAdmins((admins) => admins.filter((admin) => admin.id !== id));
+    setRoleOverrides((overrides) => ({ ...overrides, [id]: role }));
   };
 
   const resendInvite = async (id: string) => {
@@ -123,62 +186,51 @@ export default function ManageAdminsPage() {
 
   const renderDialog = () => {
     if (!dialog) return null;
-    const shared = { open: dialogOpen, onOpenChange: setDialogOpen };
+    const { id, firstName, lastName, email } = dialog.target;
+    const shared = {
+      open: dialogOpen,
+      onOpenChange: setDialogOpen,
+      firstName,
+      lastName,
+    };
 
     switch (dialog.kind) {
       case "changeRole": {
-        const { admin, role } = dialog;
+        const { role } = dialog;
         return (
           <ChangeRoleDialog
             {...shared}
-            {...splitName(admin.name)}
             role={role}
-            onConfirm={() => changeRole(admin.id, role)}
+            onConfirm={() => changeRole(id, role)}
           />
         );
       }
-      case "deleteAdmin": {
-        const { admin } = dialog;
+      case "deleteAdmin":
         return (
           <DeleteAdminDialog
             {...shared}
-            {...splitName(admin.name)}
-            email={admin.email}
-            onConfirm={() => deleteAdmin(admin.id)}
+            email={email}
+            onConfirm={async () => {
+              await deleteAdmin.mutateAsync(id);
+            }}
           />
         );
-      }
-      case "resendInvite": {
-        const { invite } = dialog;
+      case "resendInvite":
         return (
-          <ResendInviteDialog
-            {...shared}
-            {...splitName(invite.name)}
-            onConfirm={() => resendInvite(invite.id)}
-          />
+          <ResendInviteDialog {...shared} onConfirm={() => resendInvite(id)} />
         );
-      }
-      case "cancelInvite": {
-        const { invite } = dialog;
+      case "cancelInvite":
         return (
-          <CancelInviteDialog
-            {...shared}
-            {...splitName(invite.name)}
-            onConfirm={() => removeInvite(invite.id)}
-          />
+          <CancelInviteDialog {...shared} onConfirm={() => removeInvite(id)} />
         );
-      }
-      case "deleteExpiredInvite": {
-        const { invite } = dialog;
+      case "deleteExpiredInvite":
         return (
           <DeleteExpiredInviteDialog
             {...shared}
-            {...splitName(invite.name)}
-            onResend={() => resendInvite(invite.id)}
-            onDelete={() => removeInvite(invite.id)}
+            onResend={() => resendInvite(id)}
+            onDelete={() => removeInvite(id)}
           />
         );
-      }
     }
   };
 
@@ -186,6 +238,8 @@ export default function ManageAdminsPage() {
     <main className="flex flex-1 flex-col px-2xl py-lg">
       <AdminsTable
         activeAdmins={activeAdmins}
+        activeAdminsLoading={isLoading}
+        activeAdminsError={error}
         invitedAdmins={invitedAdmins}
         activeAdminActions={activeAdminActions}
         invitedAdminActions={invitedAdminActions}

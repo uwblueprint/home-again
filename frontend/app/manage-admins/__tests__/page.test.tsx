@@ -7,28 +7,145 @@ import {
 } from "@testing-library/react";
 
 import ManageAdminsPage from "../page";
+import { useAdmins, useDeleteAdmin } from "@/common/hooks/useApi";
+import type { Admin } from "@/common/types";
 
-// The page waits 600ms in place of a request.
+jest.mock("@/common/hooks/useApi");
+
+// Role changes and invites wait 600ms in place of a request.
 const AFTER_REQUEST = { timeout: 3000 };
 
-function clickMenuItem(name: string | RegExp) {
-  fireEvent.click(screen.getByRole("menuitem", { name }));
+function makeAdmin(overrides: Partial<Admin>): Admin {
+  return {
+    id: "admin-1",
+    supabase_user_id: null,
+    first_name: "Wendy",
+    last_name: "Xu",
+    email: "wendy.xu@homeagainfb.com",
+    phone_number: "613-555-0101",
+    created_at: "2026-01-15T15:00:00Z",
+    updated_at: "2026-01-15T15:00:00Z",
+    ...overrides,
+  };
 }
 
-function openRowMenu(testId: string) {
-  fireEvent.click(within(screen.getByTestId(testId)).getByRole("button"));
+const admins = [
+  makeAdmin({}),
+  makeAdmin({
+    id: "admin-2",
+    first_name: "Marcus",
+    last_name: "Bell",
+    email: "marcus.bell@homeagainfb.com",
+  }),
+];
+
+const deleteAdmin = jest.fn();
+
+function mockAdmins(result: Partial<ReturnType<typeof useAdmins>>) {
+  (useAdmins as jest.Mock).mockReturnValue({
+    data: undefined,
+    isLoading: false,
+    error: null,
+    ...result,
+  });
 }
 
-describe("Manage Admins page", () => {
-  it("changes an admin's role", async () => {
+function rowFor(name: string) {
+  return screen.getByText(name).closest("tr") as HTMLElement;
+}
+
+function openRowMenu(row: HTMLElement) {
+  fireEvent.click(within(row).getByRole("button"));
+}
+
+beforeEach(() => {
+  deleteAdmin.mockReset().mockResolvedValue(undefined);
+  (useDeleteAdmin as jest.Mock).mockReturnValue({ mutateAsync: deleteAdmin });
+  mockAdmins({ data: admins });
+});
+
+describe("Manage Admins page: active admins", () => {
+  it("lists admins from the API, each shown as an Admin", () => {
     render(<ManageAdminsPage />);
 
-    // The second mock admin is an Admin.
-    const row = screen.getByTestId("active-admins-data-table-row-1");
-    expect(within(row).getByText("Admin")).toBeInTheDocument();
+    expect(screen.getByText("Active Admins (2)")).toBeInTheDocument();
+    for (const name of ["Wendy Xu", "Marcus Bell"]) {
+      expect(within(rowFor(name)).getByText("Admin")).toBeInTheDocument();
+    }
+    expect(screen.getByText("marcus.bell@homeagainfb.com")).toBeInTheDocument();
+  });
 
-    openRowMenu("active-admins-data-table-row-1");
-    clickMenuItem(/Change to/);
+  it("shows loading rows without a count while the admins load", () => {
+    mockAdmins({ isLoading: true });
+    render(<ManageAdminsPage />);
+
+    expect(
+      screen.getByRole("tab", { name: "Active Admins" })
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Wendy Xu")).not.toBeInTheDocument();
+  });
+
+  it("shows the error on Active Admins but keeps Invited working", () => {
+    mockAdmins({ error: new Error("Request failed with status code 500") });
+    render(<ManageAdminsPage />);
+
+    expect(
+      screen.getByText("Request failed with status code 500")
+    ).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText("Invited (5)"));
+    expect(screen.getAllByText("Invite Pending")).toHaveLength(3);
+  });
+
+  it("deletes an admin through the API once their email is typed", async () => {
+    render(<ManageAdminsPage />);
+
+    openRowMenu(rowFor("Marcus Bell"));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Delete admin" }));
+
+    const input = screen.getByRole("textbox", { name: "Admin email address" });
+    fireEvent.change(input, { target: { value: "wendy.xu@homeagainfb.com" } });
+    fireEvent.click(screen.getByRole("button", { name: "Remove admin" }));
+    expect(
+      screen.getByText("Emails do not match. Please try again.")
+    ).toBeInTheDocument();
+    expect(deleteAdmin).not.toHaveBeenCalled();
+
+    fireEvent.change(input, {
+      target: { value: "marcus.bell@homeagainfb.com" },
+    });
+    fireEvent.click(screen.getByRole("button", { name: "Remove admin" }));
+
+    expect(await screen.findByText("Admin deleted")).toBeInTheDocument();
+    expect(deleteAdmin).toHaveBeenCalledWith("admin-2");
+    expect(
+      screen.getByText("Marcus Bell has been successfully removed")
+    ).toBeInTheDocument();
+  });
+
+  it("stays on the delete form with an error when the API call fails", async () => {
+    deleteAdmin.mockRejectedValue(new Error("Request failed"));
+    render(<ManageAdminsPage />);
+
+    openRowMenu(rowFor("Wendy Xu"));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Delete admin" }));
+    fireEvent.change(
+      screen.getByRole("textbox", { name: "Admin email address" }),
+      { target: { value: "wendy.xu@homeagainfb.com" } }
+    );
+    fireEvent.click(screen.getByRole("button", { name: "Remove admin" }));
+
+    expect(
+      await screen.findByText("Couldn't remove this admin. Please try again.")
+    ).toBeInTheDocument();
+    expect(screen.queryByText("Admin deleted")).not.toBeInTheDocument();
+  });
+
+  it("changes an admin's role on the page", async () => {
+    render(<ManageAdminsPage />);
+
+    openRowMenu(rowFor("Wendy Xu"));
+    fireEvent.click(screen.getByRole("menuitem", { name: /Change to/ }));
 
     expect(screen.getByText("Change to Superadmin?")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
@@ -37,48 +154,25 @@ describe("Manage Admins page", () => {
       await screen.findByText("Role change successful", {}, AFTER_REQUEST)
     ).toBeInTheDocument();
     expect(
-      screen.getByText("Jane Doe is now a Superadmin.")
+      screen.getByText("Wendy Xu is now a Superadmin.")
     ).toBeInTheDocument();
     expect(
-      within(screen.getByTestId("active-admins-data-table-row-1")).getByText(
-        "Superadmin"
-      )
+      within(rowFor("Wendy Xu")).getByText("Superadmin")
     ).toBeInTheDocument();
   });
+});
 
-  it("deletes an admin once their email is typed", async () => {
-    render(<ManageAdminsPage />);
-    expect(screen.getByText("Active Admins (2)")).toBeInTheDocument();
-
-    openRowMenu("active-admins-data-table-row-0");
-    clickMenuItem("Delete admin");
-
-    const input = screen.getByRole("textbox", { name: "Admin email address" });
-    fireEvent.change(input, { target: { value: "wrong@example.com" } });
-    fireEvent.click(screen.getByRole("button", { name: "Remove admin" }));
-    expect(
-      screen.getByText("Emails do not match. Please try again.")
-    ).toBeInTheDocument();
-
-    fireEvent.change(input, { target: { value: "user@homeagainfb.com" } });
-    fireEvent.click(screen.getByRole("button", { name: "Remove admin" }));
-
-    expect(
-      await screen.findByText("Admin deleted", {}, AFTER_REQUEST)
-    ).toBeInTheDocument();
-    expect(screen.getByText("Active Admins (1)")).toBeInTheDocument();
-  });
-
-  it("cancels a pending invite", async () => {
+describe("Manage Admins page: invites", () => {
+  function openInvitedTab() {
     render(<ManageAdminsPage />);
     fireEvent.click(screen.getByText("Invited (5)"));
+  }
 
-    // Expired invites sort first; the third row is the first pending one.
-    const row = screen.getByTestId("invited-admins-data-table-row-2");
-    expect(within(row).getByText("Invite Pending")).toBeInTheDocument();
+  it("cancels a pending invite", async () => {
+    openInvitedTab();
 
-    openRowMenu("invited-admins-data-table-row-2");
-    clickMenuItem("Cancel invite");
+    openRowMenu(rowFor("Amy Lee"));
+    fireEvent.click(screen.getByRole("menuitem", { name: "Cancel invite" }));
     fireEvent.click(screen.getByRole("button", { name: "Confirm" }));
 
     expect(
@@ -88,11 +182,10 @@ describe("Manage Admins page", () => {
   });
 
   it("resends an expired invite from the trash button", async () => {
-    render(<ManageAdminsPage />);
-    fireEvent.click(screen.getByText("Invited (5)"));
+    openInvitedTab();
     expect(screen.getAllByText("Invite Expired")).toHaveLength(2);
 
-    openRowMenu("invited-admins-data-table-row-0");
+    openRowMenu(rowFor("Wes Turner"));
     expect(screen.getByText("Delete expired invite?")).toBeInTheDocument();
     fireEvent.click(screen.getByRole("button", { name: "Resend" }));
 
@@ -106,10 +199,9 @@ describe("Manage Admins page", () => {
   });
 
   it("deletes an expired invite from the trash button", async () => {
-    render(<ManageAdminsPage />);
-    fireEvent.click(screen.getByText("Invited (5)"));
+    openInvitedTab();
 
-    openRowMenu("invited-admins-data-table-row-0");
+    openRowMenu(rowFor("Wes Turner"));
     fireEvent.click(screen.getByRole("button", { name: "Delete" }));
 
     expect(

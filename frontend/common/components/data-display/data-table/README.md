@@ -89,6 +89,55 @@ status badge instead of raw text:
 
 ---
 
+## Column widths and cell styling
+
+By default the table sizes each column to its content, so the same columns can land at
+different widths from one table (or tab) to the next. For a design with fixed columns,
+pass `tableClassName="table-fixed"`: every column without a set width then takes an
+equal share of the table.
+
+To set one column's width or tweak its cells, use the column's `meta`:
+
+- `meta.headerClassName`: added to the column's header cell. In a `table-fixed` table
+  this is where a width goes (`w-10`); the header sets the width for the whole column.
+- `meta.cellClassName`: added to each of the column's body cells, e.g. tighter padding
+  for a cell that holds a badge or a button.
+
+```tsx
+const columns: ColumnDef<Admin>[] = [
+  { accessorKey: "name", header: "Admin Name" },
+  {
+    accessorKey: "role",
+    header: "Role",
+    // 24px badge + 12px padding top and bottom = the same 48px row as text cells.
+    meta: { cellClassName: "py-3" },
+    cell: ({ getValue }) => <RoleBadge role={getValue<string>()} />,
+  },
+  {
+    id: "actions",
+    header: "",
+    enableSorting: false,
+    // 40px column, 36px button flush right.
+    meta: { headerClassName: "w-10", cellClassName: "px-0! py-0 text-right" },
+    cell: ({ row }) => <RowActionsMenu actions={actionsFor(row.original)} />,
+  },
+];
+
+<DataTable columns={columns} data={admins} tableClassName="table-fixed" />;
+```
+
+**Overriding the default padding:** cells come with `px-xs py-3.5`. A standard
+Tailwind class like `py-3` replaces `py-3.5` as you'd expect, but `cn()` doesn't
+recognize the `xs` spacing token, so a plain `px-0` can't replace `px-xs`: both classes
+end up on the cell and `px-xs` wins. Use the important modifier (`px-0!`) to override
+the horizontal padding.
+
+Browsers ignore `calc()` widths that mix percentages and lengths on table cells
+(`w-[calc((100%-2.5rem)/5)]` is treated as auto), so use plain percentages or fixed
+widths.
+
+---
+
 ## Search
 
 Built in — pass `searchPlaceholder` to customize the placeholder text (defaults to

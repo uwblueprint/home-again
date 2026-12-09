@@ -48,6 +48,14 @@ declare module "@tanstack/react-table" {
     /** Current search query, for highlighting matches in cells. */
     globalFilter?: string;
   }
+
+  // eslint-disable-next-line @typescript-eslint/no-unused-vars
+  interface ColumnMeta<TData extends RowData, TValue> {
+    /** Extra classes for this column's header cell, e.g. a fixed width. */
+    headerClassName?: string;
+    /** Extra classes for this column's body cells, e.g. tighter padding. */
+    cellClassName?: string;
+  }
 }
 
 export type DataTableSortOptionConfig = DataTableSortOption & {
@@ -98,6 +106,12 @@ interface DataTableProps<TData, TValue> {
    */
   toolbarPlacement?: "inside" | "outside";
   hidePagination?: boolean;
+  /**
+   * Extra classes for the `<table>`, e.g. `table-fixed` so columns without a
+   * width (set via `meta.headerClassName`) split the space equally instead
+   * of sizing to their content.
+   */
+  tableClassName?: string;
   testId?: string;
 }
 
@@ -128,6 +142,7 @@ export function DataTable<TData, TValue>({
   hideToolbar = false,
   toolbarPlacement = "inside",
   hidePagination = false,
+  tableClassName,
   testId = "data-table",
 }: DataTableProps<TData, TValue>) {
   const [sorting, setSorting] = useState<SortingState>(
@@ -211,10 +226,7 @@ export function DataTable<TData, TValue>({
   const toolbarOutside = toolbarPlacement === "outside";
 
   const card = (
-    <div
-      className="flex w-full flex-col gap-xl"
-      data-testid={testId}
-    >
+    <div className="flex w-full flex-col gap-xl" data-testid={testId}>
       {header}
 
       {toolbarOutside ? null : toolbar}
@@ -223,14 +235,17 @@ export function DataTable<TData, TValue>({
         <DataTableSearchEmptyState query={trimmedSearch} />
       ) : (
         <>
-          <Table>
+          <Table className={tableClassName}>
             <TableHeader>
               {table.getHeaderGroups().map((headerGroup) => (
                 <TableRow key={headerGroup.id} className="border-border">
                   {headerGroup.headers.map((header) => (
                     <TableHead
                       key={header.id}
-                      className="h-auto px-xs py-3.5 text-paragraph-small font-medium text-foreground"
+                      className={cn(
+                        "h-auto px-xs py-3.5 text-paragraph-small font-medium text-foreground",
+                        header.column.columnDef.meta?.headerClassName
+                      )}
                     >
                       {header.isPlaceholder
                         ? null
@@ -281,7 +296,10 @@ export function DataTable<TData, TValue>({
                     {row.getVisibleCells().map((cell) => (
                       <TableCell
                         key={cell.id}
-                        className="whitespace-nowrap px-xs py-3.5 text-paragraph-small text-foreground"
+                        className={cn(
+                          "whitespace-nowrap px-xs py-3.5 text-paragraph-small text-foreground",
+                          cell.column.columnDef.meta?.cellClassName
+                        )}
                       >
                         {flexRender(
                           cell.column.columnDef.cell,

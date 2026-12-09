@@ -92,4 +92,24 @@ describe("InvitedAdminsTable", () => {
     // admins, then admins alphabetically (Amy before Bob).
     expect(names()).toEqual(["Cara", "Amy", "Bob", "Zed"]);
   });
+
+  it("sorts by a column when its header is clicked, toggling direction", () => {
+    const rows: InvitedAdminRow[] = [
+      makeRow({ id: "a", name: "Bob", hoursLeft: 1 }),
+      makeRow({ id: "b", name: "Cara", hoursLeft: 30 }),
+      makeRow({ id: "c", name: "Amy", hoursLeft: 12 }),
+    ];
+
+    render(<InvitedAdminsTable data={rows} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Admin Name" }));
+    expect(names()).toEqual(["Amy", "Bob", "Cara"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Admin Name" }));
+    expect(names()).toEqual(["Cara", "Bob", "Amy"]);
+
+    // Expires In starts soonest-first.
+    fireEvent.click(screen.getByRole("button", { name: "Expires In" }));
+    expect(names()).toEqual(["Bob", "Amy", "Cara"]);
+  });
 });

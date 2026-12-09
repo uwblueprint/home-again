@@ -27,6 +27,7 @@ import { SidebarNavShell } from "@/common/components/ui/sidebar-nav-shell";
 import {
   ADMIN_DONORS,
   DONATION_REQUESTS,
+  MANAGE_ADMINS,
   REFERRAL_REQUESTS,
   ROUTES_SCHEDULING,
 } from "@/common/constants/Routes";
@@ -78,6 +79,7 @@ const ADMIN_NAV_ITEMS: {
     id: "manage-admins",
     label: "Manage Admins",
     icon: SidebarPeopleIcon,
+    href: MANAGE_ADMINS,
   },
 ];
 

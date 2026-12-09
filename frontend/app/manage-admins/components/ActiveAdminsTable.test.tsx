@@ -18,7 +18,7 @@ describe("ActiveAdminsTable", () => {
 
     expect(
       screen.getAllByRole("columnheader").map((th) => th.textContent)
-    ).toEqual(["Admin Name", "Role", "Email", ""]);
+    ).toEqual(["Admin Name", "Email", "Role", ""]);
 
     const row = screen.getByTestId("active-admins-data-table-row-0");
     fireEvent.click(within(row).getByRole("button"));

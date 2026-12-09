@@ -41,7 +41,7 @@ export function SearchBar({
         value={value}
         onChange={(event) => onChange(event.target.value)}
         // Compact keeps Input's own 36px height and 8px radius.
-        className={compact ? "pl-10" : "h-10 rounded-xl pl-12"}
+        className={compact ? "h-9 pl-10" : "h-10 rounded-xl pl-12"}
       />
     </div>
   );

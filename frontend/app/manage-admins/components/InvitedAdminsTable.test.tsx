@@ -42,20 +42,24 @@ describe("InvitedAdminsTable", () => {
   });
 
   it("shows a red trash button instead of the actions menu for an expired invite", () => {
+    const onDeleteExpired = jest.fn();
+    const row = makeRow({ status: "invite_expired" });
     render(
-      <InvitedAdminsTable data={[makeRow({ status: "invite_expired" })]} />
+      <InvitedAdminsTable data={[row]} onDeleteExpired={onDeleteExpired} />
     );
 
     expect(screen.getByText("Invite Expired")).toBeInTheDocument();
 
-    const row = screen.getByTestId("invited-admins-data-table-row-0");
-    const button = within(row).getByRole("button");
+    const tableRow = screen.getByTestId("invited-admins-data-table-row-0");
+    const button = within(tableRow).getByRole("button");
     expect(button).toHaveAccessibleName(
       "Delete invite for jane@homeagainfb.com"
     );
 
-    // No-op for now — clicking should not throw, and no menu should open.
+    // Hands the row to the page (which opens "Delete expired invite?"),
+    // rather than opening a menu.
     fireEvent.click(button);
+    expect(onDeleteExpired).toHaveBeenCalledWith(row);
     expect(screen.queryByText("Resend invite")).not.toBeInTheDocument();
     expect(screen.queryByText("Cancel invite")).not.toBeInTheDocument();
   });
@@ -91,5 +95,25 @@ describe("InvitedAdminsTable", () => {
     // hoursLeft 5 before 10; within hoursLeft 5, superadmin (Cara) before
     // admins, then admins alphabetically (Amy before Bob).
     expect(names()).toEqual(["Cara", "Amy", "Bob", "Zed"]);
+  });
+
+  it("sorts by a column when its header is clicked, toggling direction", () => {
+    const rows: InvitedAdminRow[] = [
+      makeRow({ id: "a", name: "Bob", hoursLeft: 1 }),
+      makeRow({ id: "b", name: "Cara", hoursLeft: 30 }),
+      makeRow({ id: "c", name: "Amy", hoursLeft: 12 }),
+    ];
+
+    render(<InvitedAdminsTable data={rows} />);
+
+    fireEvent.click(screen.getByRole("button", { name: "Admin Name" }));
+    expect(names()).toEqual(["Amy", "Bob", "Cara"]);
+
+    fireEvent.click(screen.getByRole("button", { name: "Admin Name" }));
+    expect(names()).toEqual(["Cara", "Bob", "Amy"]);
+
+    // Expires In starts soonest-first.
+    fireEvent.click(screen.getByRole("button", { name: "Expires In" }));
+    expect(names()).toEqual(["Bob", "Amy", "Cara"]);
   });
 });

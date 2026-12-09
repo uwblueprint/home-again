@@ -15,6 +15,7 @@
 import { useQuery, useMutation, useQueryClient } from "@tanstack/react-query";
 import apiClient from "@/common/lib/apiClient";
 import type {
+  Admin,
   AgencyRecord,
   AgentRecord,
   Client,
@@ -236,6 +237,38 @@ export function useDeleteAgency() {
     onSuccess: (_, agencyId) => {
       queryClient.invalidateQueries({ queryKey: ["agencies"] });
       queryClient.invalidateQueries({ queryKey: ["agency", agencyId] });
+    },
+  });
+}
+
+/**
+ * Fetch all Home Again admins, sorted by last name then first name
+ */
+export function useAdmins() {
+  return useQuery({
+    queryKey: ["admins"],
+    queryFn: async () => {
+      const response = await apiClient.get<Admin[]>("/admins");
+      return response.data;
+    },
+  });
+}
+
+/**
+ * Delete an admin by ID
+ *
+ * Removes the admin record only; their Supabase login is left as is.
+ * Invalidates the admins cache on success.
+ */
+export function useDeleteAdmin() {
+  const queryClient = useQueryClient();
+
+  return useMutation({
+    mutationFn: async (adminId: string) => {
+      await apiClient.delete(`/admins/${adminId}`);
+    },
+    onSuccess: () => {
+      queryClient.invalidateQueries({ queryKey: ["admins"] });
     },
   });
 }

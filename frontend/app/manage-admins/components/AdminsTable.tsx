@@ -5,8 +5,14 @@ import { useState } from "react";
 import { Tabs, TabsList, TabsTrigger } from "@/common/components/ui/tabs";
 import { ActiveAdminsTable } from "./ActiveAdminsTable";
 import { InvitedAdminsTable } from "./InvitedAdminsTable";
-import type { ActiveAdminRow } from "./ActiveAdminsTableColumns";
-import type { InvitedAdminRow } from "./InvitedAdminsTableColumns";
+import type {
+  ActiveAdminRow,
+  ActiveAdminRowActions,
+} from "./ActiveAdminsTableColumns";
+import type {
+  InvitedAdminRow,
+  InvitedAdminRowActions,
+} from "./InvitedAdminsTableColumns";
 
 type AdminTab = "active" | "invited";
 
@@ -15,6 +21,10 @@ interface AdminsTableProps {
   invitedAdmins: InvitedAdminRow[];
   loading?: boolean;
   error?: Error | null;
+  /** Row actions on the Active Admins tab. Each is a no-op when omitted. */
+  activeAdminActions?: ActiveAdminRowActions;
+  /** Row actions on the Invited tab. Each is a no-op when omitted. */
+  invitedAdminActions?: InvitedAdminRowActions;
 }
 
 export function AdminsTable({
@@ -22,6 +32,8 @@ export function AdminsTable({
   invitedAdmins,
   loading = false,
   error = null,
+  activeAdminActions,
+  invitedAdminActions,
 }: AdminsTableProps) {
   const [tab, setTab] = useState<AdminTab>("active");
 
@@ -51,6 +63,7 @@ export function AdminsTable({
           loading={loading}
           error={error}
           toolbarLeading={tabs}
+          {...activeAdminActions}
         />
       ) : (
         <InvitedAdminsTable
@@ -58,6 +71,7 @@ export function AdminsTable({
           loading={loading}
           error={error}
           toolbarLeading={tabs}
+          {...invitedAdminActions}
         />
       )}
     </div>

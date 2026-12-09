@@ -45,86 +45,101 @@ function expiresInText(hoursLeft: number) {
   return `${hours} hour${hours === 1 ? "" : "s"}`;
 }
 
-export const invitedAdminColumns: ColumnDef<InvitedAdminRow>[] = [
-  {
-    accessorKey: "name",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Admin Name" />
-    ),
-  },
-  {
-    accessorKey: "email",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Email" />
-    ),
-  },
-  {
-    accessorKey: "role",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Role" />
-    ),
-    meta: { cellClassName: "py-3" },
-    cell: ({ getValue }) =>
-      getValue<AdminRole>() === "superadmin" ? (
-        <SuperadminBadge />
-      ) : (
-        <AdminBadge />
+export interface InvitedAdminRowActions {
+  /** "Resend invite" was chosen for a pending invite. */
+  onResend?: (invite: InvitedAdminRow) => void;
+  /** "Cancel invite" was chosen for a pending invite. */
+  onCancel?: (invite: InvitedAdminRow) => void;
+  /** The trash button was pressed on an expired invite. */
+  onDeleteExpired?: (invite: InvitedAdminRow) => void;
+}
+
+const noop = () => {};
+
+export function getInvitedAdminColumns({
+  onResend = noop,
+  onCancel = noop,
+  onDeleteExpired = noop,
+}: InvitedAdminRowActions = {}): ColumnDef<InvitedAdminRow>[] {
+  return [
+    {
+      accessorKey: "name",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Admin Name" />
       ),
-  },
-  {
-    accessorKey: "status",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Status" />
-    ),
-    meta: { cellClassName: "py-3" },
-    cell: ({ getValue }) =>
-      getValue<InviteStatus>() === "invite_expired" ? (
-        <InviteExpiredBadge />
-      ) : (
-        <InvitePendingBadge />
-      ),
-  },
-  {
-    accessorKey: "hoursLeft",
-    header: ({ column }) => (
-      <DataTableColumnHeader column={column} title="Expires In" />
-    ),
-    sortDescFirst: false,
-    cell: ({ getValue }) => {
-      const hoursLeft = getValue<number>();
-      return (
-        <span className={hoursLeft <= 0 ? "text-destructive" : undefined}>
-          {expiresInText(hoursLeft)}
-        </span>
-      );
     },
-  },
-  {
-    id: "actions",
-    header: "",
-    enableSorting: false,
-    meta: actionsColumnMeta,
-    cell: ({ row }) =>
-      row.original.status === "invite_expired" ? (
-        // Will open a confirmation modal; no action wired up yet.
-        <Button
-          variant="ghost"
-          size="icon-lg"
-          className="text-destructive hover:text-destructive"
-          aria-label={`Delete invite for ${row.original.email}`}
-          onClick={() => {}}
-        >
-          <Trash2 className="size-4" />
-        </Button>
-      ) : (
-        <InviteActionsMenu
-          trigger={rowActionsTrigger(
-            `Invite actions for ${row.original.email}`
-          )}
-          // Not wired up to anything yet.
-          onResend={() => {}}
-          onCancel={() => {}}
-        />
+    {
+      accessorKey: "email",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Email" />
       ),
-  },
-];
+    },
+    {
+      accessorKey: "role",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Role" />
+      ),
+      meta: { cellClassName: "py-3" },
+      cell: ({ getValue }) =>
+        getValue<AdminRole>() === "superadmin" ? (
+          <SuperadminBadge />
+        ) : (
+          <AdminBadge />
+        ),
+    },
+    {
+      accessorKey: "status",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Status" />
+      ),
+      meta: { cellClassName: "py-3" },
+      cell: ({ getValue }) =>
+        getValue<InviteStatus>() === "invite_expired" ? (
+          <InviteExpiredBadge />
+        ) : (
+          <InvitePendingBadge />
+        ),
+    },
+    {
+      accessorKey: "hoursLeft",
+      header: ({ column }) => (
+        <DataTableColumnHeader column={column} title="Expires In" />
+      ),
+      sortDescFirst: false,
+      cell: ({ getValue }) => {
+        const hoursLeft = getValue<number>();
+        return (
+          <span className={hoursLeft <= 0 ? "text-destructive" : undefined}>
+            {expiresInText(hoursLeft)}
+          </span>
+        );
+      },
+    },
+    {
+      id: "actions",
+      header: "",
+      enableSorting: false,
+      meta: actionsColumnMeta,
+      cell: ({ row }) =>
+        row.original.status === "invite_expired" ? (
+          <Button
+            variant="ghost"
+            size="icon-lg"
+            className="text-destructive hover:text-destructive"
+            aria-label={`Delete invite for ${row.original.email}`}
+            onClick={() => onDeleteExpired(row.original)}
+          >
+            <Trash2 className="size-4" />
+          </Button>
+        ) : (
+          <InviteActionsMenu
+            trigger={rowActionsTrigger(
+              `Invite actions for ${row.original.email}`
+            )}
+            onResend={() => onResend(row.original)}
+            onCancel={() => onCancel(row.original)}
+          />
+        ),
+    },
+  ];
+}

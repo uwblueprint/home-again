@@ -5,12 +5,12 @@ import { useMemo, type ReactNode } from "react";
 import { DataTable } from "@/common/components/data-display";
 import {
   compareInvitedAdmins,
-  invitedAdminColumns,
+  getInvitedAdminColumns,
   type InvitedAdminRow,
+  type InvitedAdminRowActions,
 } from "./InvitedAdminsTableColumns";
-import { NewAdminButton } from "./NewAdminButton";
 
-interface InvitedAdminsTableProps {
+interface InvitedAdminsTableProps extends InvitedAdminRowActions {
   data: InvitedAdminRow[];
   loading?: boolean;
   error?: Error | null;
@@ -23,22 +23,28 @@ export function InvitedAdminsTable({
   loading = false,
   error = null,
   toolbarLeading,
+  onResend,
+  onCancel,
+  onDeleteExpired,
 }: InvitedAdminsTableProps) {
   const sortedData = useMemo(
     () => [...data].sort(compareInvitedAdmins),
     [data]
   );
+  const columns = useMemo(
+    () => getInvitedAdminColumns({ onResend, onCancel, onDeleteExpired }),
+    [onResend, onCancel, onDeleteExpired]
+  );
 
   return (
     <DataTable
-      columns={invitedAdminColumns}
+      columns={columns}
       data={sortedData}
       loading={loading}
       error={error}
       searchPlaceholder="Search admin by name or email"
       toolbarLeading={toolbarLeading}
       emptyStateMessage="No invited admins found"
-      toolbarActions={<NewAdminButton />}
       tableClassName="table-fixed"
       testId="invited-admins-data-table"
     />

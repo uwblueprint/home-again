@@ -9,14 +9,16 @@ export {
   type AdminActionsMenuProps,
 } from "./AdminActionsMenu";
 export {
-  activeAdminColumns,
+  getActiveAdminColumns,
   type ActiveAdminRow,
+  type ActiveAdminRowActions,
 } from "./ActiveAdminsTableColumns";
 export { InvitedAdminsTable } from "./InvitedAdminsTable";
 export {
   compareInvitedAdmins,
-  invitedAdminColumns,
+  getInvitedAdminColumns,
   type InvitedAdminRow,
+  type InvitedAdminRowActions,
   type InviteStatus,
 } from "./InvitedAdminsTableColumns";
 export { MOCK_ACTIVE_ADMINS, MOCK_INVITED_ADMINS } from "./mockAdmins";
@@ -36,4 +38,12 @@ export {
   ChangeRoleDialog,
   type ChangeRoleDialogProps,
 } from "./ChangeRoleDialog";
+export {
+  CancelInviteDialog,
+  DeleteExpiredInviteDialog,
+  ResendInviteDialog,
+  type CancelInviteDialogProps,
+  type DeleteExpiredInviteDialogProps,
+  type ResendInviteDialogProps,
+} from "./InviteConfirmDialogs";
 export * from "./types";

@@ -1,7 +1,9 @@
 import type { ColumnDef } from "@tanstack/react-table";
 
+import { DataTableColumnHeader } from "@/common/components/data-display";
 import { AdminBadge, SuperadminBadge } from "@/common/components/status-labels";
 import { AdminActionsMenu } from "./AdminActionsMenu";
+import { actionsColumnMeta, rowActionsTrigger } from "./RowActionsTrigger";
 import type { AdminRole } from "./types";
 
 export interface ActiveAdminRow {
@@ -14,13 +16,22 @@ export interface ActiveAdminRow {
 export const activeAdminColumns: ColumnDef<ActiveAdminRow>[] = [
   {
     accessorKey: "name",
-    header: "Admin Name",
-    enableSorting: false,
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Admin Name" />
+    ),
+  },
+  {
+    accessorKey: "email",
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Email" />
+    ),
   },
   {
     accessorKey: "role",
-    header: "Role",
-    enableSorting: false,
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Role" />
+    ),
+    meta: { cellClassName: "py-3" },
     cell: ({ getValue }) =>
       getValue<AdminRole>() === "superadmin" ? (
         <SuperadminBadge />
@@ -29,18 +40,14 @@ export const activeAdminColumns: ColumnDef<ActiveAdminRow>[] = [
       ),
   },
   {
-    accessorKey: "email",
-    header: "Email",
-    enableSorting: false,
-  },
-  {
     id: "actions",
     header: "",
     enableSorting: false,
+    meta: actionsColumnMeta,
     cell: ({ row }) => (
       <AdminActionsMenu
         role={row.original.role}
-        triggerLabel={`Admin actions for ${row.original.email}`}
+        trigger={rowActionsTrigger(`Admin actions for ${row.original.email}`)}
         // Not wired up to anything yet.
         onChangeRole={() => {}}
         onDelete={() => {}}

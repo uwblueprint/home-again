@@ -1,5 +1,7 @@
 "use client";
 
+import type { ReactNode } from "react";
+
 import { DataTable } from "@/common/components/data-display";
 import {
   activeAdminColumns,
@@ -10,12 +12,15 @@ interface ActiveAdminsTableProps {
   data: ActiveAdminRow[];
   loading?: boolean;
   error?: Error | null;
+  /** Rendered on the left of the toolbar row, e.g. the admin status tabs. */
+  toolbarLeading?: ReactNode;
 }
 
 export function ActiveAdminsTable({
   data,
   loading = false,
   error = null,
+  toolbarLeading,
 }: ActiveAdminsTableProps) {
   return (
     <DataTable
@@ -23,8 +28,10 @@ export function ActiveAdminsTable({
       data={data}
       loading={loading}
       error={error}
-      searchPlaceholder="Search"
+      searchPlaceholder="Search admin by name or email"
+      toolbarLeading={toolbarLeading}
       emptyStateMessage="No admins found"
+      tableClassName="table-fixed"
       testId="active-admins-data-table"
     />
   );

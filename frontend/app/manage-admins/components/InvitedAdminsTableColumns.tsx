@@ -1,6 +1,7 @@
 import type { ColumnDef } from "@tanstack/react-table";
 import { Trash2 } from "lucide-react";
 
+import { DataTableColumnHeader } from "@/common/components/data-display";
 import {
   AdminBadge,
   SuperadminBadge,
@@ -8,6 +9,7 @@ import {
   InvitePendingBadge,
 } from "@/common/components/status-labels";
 import { InviteActionsMenu } from "./InviteActionsMenu";
+import { actionsColumnMeta, rowActionsTrigger } from "./RowActionsTrigger";
 import { Button } from "@/common/components/ui/button";
 import type { AdminRole } from "./types";
 
@@ -46,18 +48,22 @@ function expiresInText(hoursLeft: number) {
 export const invitedAdminColumns: ColumnDef<InvitedAdminRow>[] = [
   {
     accessorKey: "name",
-    header: "Admin Name",
-    enableSorting: false,
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Admin Name" />
+    ),
   },
   {
     accessorKey: "email",
-    header: "Email",
-    enableSorting: false,
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Email" />
+    ),
   },
   {
     accessorKey: "role",
-    header: "Role",
-    enableSorting: false,
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Role" />
+    ),
+    meta: { cellClassName: "py-3" },
     cell: ({ getValue }) =>
       getValue<AdminRole>() === "superadmin" ? (
         <SuperadminBadge />
@@ -67,8 +73,10 @@ export const invitedAdminColumns: ColumnDef<InvitedAdminRow>[] = [
   },
   {
     accessorKey: "status",
-    header: "Status",
-    enableSorting: false,
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Status" />
+    ),
+    meta: { cellClassName: "py-3" },
     cell: ({ getValue }) =>
       getValue<InviteStatus>() === "invite_expired" ? (
         <InviteExpiredBadge />
@@ -78,8 +86,10 @@ export const invitedAdminColumns: ColumnDef<InvitedAdminRow>[] = [
   },
   {
     accessorKey: "hoursLeft",
-    header: "Expires In",
-    enableSorting: false,
+    header: ({ column }) => (
+      <DataTableColumnHeader column={column} title="Expires In" />
+    ),
+    sortDescFirst: false,
     cell: ({ getValue }) => {
       const hoursLeft = getValue<number>();
       return (
@@ -93,6 +103,7 @@ export const invitedAdminColumns: ColumnDef<InvitedAdminRow>[] = [
     id: "actions",
     header: "",
     enableSorting: false,
+    meta: actionsColumnMeta,
     cell: ({ row }) =>
       row.original.status === "invite_expired" ? (
         // Will open a confirmation modal; no action wired up yet.
@@ -107,7 +118,9 @@ export const invitedAdminColumns: ColumnDef<InvitedAdminRow>[] = [
         </Button>
       ) : (
         <InviteActionsMenu
-          triggerLabel={`Invite actions for ${row.original.email}`}
+          trigger={rowActionsTrigger(
+            `Invite actions for ${row.original.email}`
+          )}
           // Not wired up to anything yet.
           onResend={() => {}}
           onCancel={() => {}}

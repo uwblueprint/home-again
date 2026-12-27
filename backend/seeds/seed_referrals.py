@@ -74,12 +74,14 @@ def make_referral(
     }
 
 
+# Approved units only appear on waitlisted ("approved") referrals: in the app,
+# units are reviewed after a referral is waitlisted, never while it is new.
 REFERRALS = tuple(
     [
         make_referral(
             1,
             1,
-            "pending",
+            "approved",
             datetime(2026, 11, 9, 20, 15),
             agent_id=AGENT_ONE_ID,
             secondary_agent_id=AGENT_TWO_ID,
@@ -110,7 +112,7 @@ REFERRALS = tuple(
         make_referral(
             3,
             3,
-            "pending",
+            "approved",
             datetime(2026, 11, 7, 9, 45),
             agent_id=None,
             items=[
@@ -127,7 +129,7 @@ REFERRALS = tuple(
         make_referral(
             4,
             4,
-            "pending",
+            "approved",
             datetime(2026, 11, 6, 11, 10),
             agent_id=AGENT_ONE_ID,
             items=[
@@ -154,7 +156,7 @@ REFERRALS = tuple(
         make_referral(
             6,
             6,
-            "pending",
+            "approved",
             datetime(2026, 11, 4, 8, 5),
             agent_id=AGENT_ONE_ID,
             items=[
@@ -171,7 +173,7 @@ REFERRALS = tuple(
         make_referral(
             7,
             7,
-            "pending",
+            "approved",
             datetime(2026, 11, 3, 13, 0),
             agent_id=AGENT_TWO_ID,
             items=[

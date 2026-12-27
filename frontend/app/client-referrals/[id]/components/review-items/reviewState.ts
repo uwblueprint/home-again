@@ -95,16 +95,12 @@ export function setReject(
   };
 }
 
-/** Each line starts approving as many units as stock allows. */
-export function defaultItemState(row: ReviewRow): ItemReviewState {
-  return {
-    ...NOTHING_DECIDED,
-    approve: Math.max(0, Math.min(row.stock, quantityOf(row))),
-  };
-}
-
 /**
- * The line's current state, or its default if it hasn't been touched.
+ * The line's current state, or nothing decided if it hasn't been touched.
+ *
+ * Untouched lines approve nothing, so confirming only saves what the reviewer
+ * set. (Prefilling approve up to stock re-approved anything unapproved in an
+ * earlier review the next time the dialog was confirmed.)
  *
  * A touched line is clamped to what the row allows now: if stock or the unit
  * list changed after it was edited (e.g. a refetch while the dialog is open),
@@ -115,7 +111,7 @@ export function getItemState(
   state: ReviewState
 ): ItemReviewState {
   const stored = state.items[row.id];
-  if (!stored) return defaultItemState(row);
+  if (!stored) return NOTHING_DECIDED;
 
   const reject = Math.min(stored.reject, quantityOf(row));
   const approve = Math.min(
@@ -152,8 +148,7 @@ export function closeReject(state: ItemReviewState): ItemReviewState {
  * approving any of them (otherwise it would look like the click did nothing).
  *
  * If the item already had a pending line, that line's current state is saved
- * as-is, so its default doesn't recalculate with the larger quantity and
- * re-approve the units that were just unapproved.
+ * as-is, so any counts the reviewer set on it are kept.
  */
 export function unapproveItem(
   state: ReviewState,

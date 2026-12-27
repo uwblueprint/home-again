@@ -285,6 +285,12 @@ export interface ReferralItem {
   updated_at: string;
 }
 
+/** GET /inventory/holds: held units of one type, by referral. */
+export interface InventoryHoldSummary {
+  held: number;
+  holds: { referral_id: string; units: number }[];
+}
+
 export interface InventoryRecord {
   id: string;
   name: string;

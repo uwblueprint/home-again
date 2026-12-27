@@ -48,6 +48,8 @@ export function toReferralRequest(
       quantity: item.quantity,
       stock: item.stock,
       description: item.description,
+      approved: item.approvedCount,
+      rejected: item.rejectedCount,
     })),
   };
 }

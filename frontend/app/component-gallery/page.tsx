@@ -1661,13 +1661,39 @@ function DonorProfileCardDemo() {
 
 function RequestedItemCardDemo() {
   return (
-    <RequestedItemCard
-      className="w-80"
-      quantity={1}
-      furniture="Bed Frame"
-      stock={8}
-      description="Specification here"
-    />
+    <div className="flex flex-wrap gap-md">
+      <RequestedItemCard
+        className="w-80"
+        quantity={1}
+        furniture="Bed Frame"
+        stock={8}
+        description="Specification here"
+      />
+      <RequestedItemCard
+        className="w-80"
+        quantity={2}
+        furniture="Mattress Only / Twin"
+        stock={8}
+        approved={2}
+        description="Specification here"
+      />
+      <RequestedItemCard
+        className="w-80"
+        quantity={2}
+        furniture="Nightstand"
+        stock={1}
+        approved={1}
+        description="Specification here"
+      />
+      <RequestedItemCard
+        className="w-80"
+        quantity={1}
+        furniture="Dining Table"
+        stock={0}
+        rejected={1}
+        description="Specification here"
+      />
+    </div>
   );
 }
 

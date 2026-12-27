@@ -456,6 +456,20 @@ class Inventory(BaseModel):
     model_config = ConfigDict(from_attributes=True)
 
 
+class ReferralInventoryHold(BaseModel):
+    """Units of an inventory type held by one referral."""
+
+    referral_id: str
+    units: int
+
+
+class InventoryHoldSummary(BaseModel):
+    """Total held units and their per-referral breakdown for an inventory type."""
+
+    held: int
+    holds: list[ReferralInventoryHold]
+
+
 # ============ Route Schemas ============
 
 

@@ -114,3 +114,19 @@ async def reject_item(
         ReferralItemStatus.REJECTED,
         payload.rejection_reason,
     )
+
+
+@router.post("/{referral_id}/items/{item_id}/unapprove", response_model=ReferralItem)
+async def unapprove_item(
+    item_id: str,
+    referral: Referral = Depends(get_referral_or_404),
+    db: AsyncSession = Depends(get_db),
+):
+    """Move an approved unit back to pending review, releasing its hold."""
+    item = next((item for item in referral.items if item.id == item_id), None)
+    if item is not None and item.status != ReferralItemStatus.APPROVED.value:
+        raise HTTPException(
+            status_code=status.HTTP_400_BAD_REQUEST,
+            detail="Only approved items can be unapproved.",
+        )
+    return await _review_item(db, referral, item_id, ReferralItemStatus.PENDING_REVIEW)

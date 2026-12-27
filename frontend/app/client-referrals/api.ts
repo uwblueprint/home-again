@@ -2,8 +2,10 @@ import apiClient from "@/common/lib/apiClient";
 import type {
   AgentRecord,
   Client,
+  InventoryHoldSummary,
   InventoryRecord,
   Referral,
+  ReferralItem,
   UpdateReferralInput,
   UpdateClientInput,
 } from "@/common/types";
@@ -85,4 +87,56 @@ export async function updateDeliveryDetails(
     payload
   );
   return response.data;
+}
+
+/**
+ * Held units per inventory type, with the referrals holding them.
+ * `excludeReferralId` leaves one referral out, e.g. the one being reviewed.
+ */
+export async function fetchInventoryHolds(
+  inventoryIds: string[],
+  excludeReferralId?: string
+): Promise<Record<string, InventoryHoldSummary>> {
+  // FastAPI reads a list as repeated keys (?inventory_ids=a&inventory_ids=b),
+  // not axios's default `inventory_ids[]=`.
+  const params = new URLSearchParams();
+  for (const id of inventoryIds) params.append("inventory_ids", id);
+  if (excludeReferralId)
+    params.append("exclude_referral_id", excludeReferralId);
+
+  const response = await apiClient.get<Record<string, InventoryHoldSummary>>(
+    "/inventory/holds",
+    { params }
+  );
+  return response.data;
+}
+
+export type ReferralItemReview = {
+  approve: string[];
+  reject: string[];
+  unapprove: string[];
+};
+
+/**
+ * Applies a review, one request per unit. Rejects and unapproves go first so
+ * the stock they free is available to the approvals. Stops at the first
+ * failure; earlier requests stay applied.
+ */
+export async function reviewReferralItems(
+  referralId: string,
+  review: ReferralItemReview
+): Promise<void> {
+  const base = `/referrals/${encodeURIComponent(referralId)}/items`;
+  const steps: [string, string][] = [
+    ...review.reject.map((id): [string, string] => [id, "reject"]),
+    ...review.unapprove.map((id): [string, string] => [id, "unapprove"]),
+    ...review.approve.map((id): [string, string] => [id, "approve"]),
+  ];
+
+  for (const [itemId, action] of steps) {
+    await apiClient.post<ReferralItem>(
+      `${base}/${encodeURIComponent(itemId)}/${action}`,
+      action === "reject" ? {} : undefined
+    );
+  }
 }

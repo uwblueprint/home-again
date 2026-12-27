@@ -49,7 +49,17 @@ export type NormalizedRequestedItem = {
   description?: string;
   reviewed: boolean;
   approved: boolean;
+  /** Units approved, scheduled or delivered. */
+  approvedCount: number;
+  /** Units rejected. */
+  rejectedCount: number;
 };
+
+const APPROVED_ITEM_STATUSES: ReferralItemStatus[] = [
+  REFERRAL_ITEM_STATUS.APPROVED,
+  REFERRAL_ITEM_STATUS.SCHEDULED,
+  REFERRAL_ITEM_STATUS.DELIVERED,
+];
 
 export function normalizeReferralItems(
   items: ReferralItem[],
@@ -73,16 +83,17 @@ export function normalizeReferralItems(
       description: item.notes ?? undefined,
       reviewed: true,
       approved: true,
+      approvedCount: 0,
+      rejectedCount: 0,
     };
+    const isApproved = APPROVED_ITEM_STATUSES.includes(item.status);
     normalized.quantity += 1;
     normalized.reviewed &&= item.status !== REFERRAL_ITEM_STATUS.PENDING_REVIEW;
-    normalized.approved &&= (
-      [
-        REFERRAL_ITEM_STATUS.APPROVED,
-        REFERRAL_ITEM_STATUS.SCHEDULED,
-        REFERRAL_ITEM_STATUS.DELIVERED,
-      ] as ReferralItemStatus[]
-    ).includes(item.status);
+    normalized.approved &&= isApproved;
+    if (isApproved) normalized.approvedCount += 1;
+    if (item.status === REFERRAL_ITEM_STATUS.REJECTED) {
+      normalized.rejectedCount += 1;
+    }
     grouped.set(key, normalized);
   }
   return [...grouped.values()];
@@ -103,6 +114,9 @@ export function normalizeRequestedItems(
           : undefined;
     if (!name) return [];
 
+    const quantity = typeof value.quantity === "number" ? value.quantity : 1;
+    const reviewed = value.reviewed === true;
+    const approved = value.approved === true;
     return [
       {
         id: typeof value.id === "string" ? value.id : `requested-item-${index}`,
@@ -114,7 +128,7 @@ export function normalizeRequestedItems(
               : undefined,
         name,
         size: typeof value.size === "string" ? value.size : undefined,
-        quantity: typeof value.quantity === "number" ? value.quantity : 1,
+        quantity,
         stock: typeof value.stock === "number" ? value.stock : 0,
         description:
           typeof value.description === "string"
@@ -122,8 +136,10 @@ export function normalizeRequestedItems(
             : typeof value.notes === "string"
               ? value.notes
               : undefined,
-        reviewed: value.reviewed === true,
-        approved: value.approved === true,
+        reviewed,
+        approved,
+        approvedCount: approved ? quantity : 0,
+        rejectedCount: reviewed && !approved ? quantity : 0,
       },
     ];
   });

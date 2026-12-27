@@ -82,6 +82,31 @@ export function RejectedBadge() {
   );
 }
 
+/**
+ * Review result for an item with several units: "Approved" when all are,
+ * "1 of 2 Approved" when some are, "Rejected" when all are rejected.
+ * Renders nothing otherwise (no unit approved, and not all rejected).
+ */
+export function ItemApprovalBadge({
+  approved,
+  rejected = 0,
+  total,
+}: {
+  approved: number;
+  rejected?: number;
+  total: number;
+}) {
+  if (total > 0 && approved >= total) return <ApprovedBadge />;
+  if (approved > 0)
+    return (
+      <Badge className="h-auto rounded-lg text-paragraph-small font-normal border-lime-600 bg-lime-50 text-lime-900">
+        {approved} of {total} Approved
+      </Badge>
+    );
+  if (total > 0 && rejected >= total) return <RejectedBadge />;
+  return null;
+}
+
 // ── Donation Pickup Status Labels ─────────────────────────────────────────────
 
 export function UnconfirmedBadge() {

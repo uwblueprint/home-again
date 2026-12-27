@@ -254,7 +254,10 @@ async def review_item(
     status: ReferralItemStatus,
     rejection_reason: str | None = None,
 ) -> ReferralItem:
-    """Approve or reject one unit of a referral."""
+    """
+    Approve, reject or unapprove (back to pending) one unit of a referral.
+    Holds follow the status, so moving a unit off APPROVED releases its hold.
+    """
     item = next((item for item in referral.items if item.id == item_id), None)
     if item is None:
         raise LookupError("Referral item not found")
@@ -281,7 +284,11 @@ async def review_item(
     item.rejection_reason = (
         rejection_reason if status == ReferralItemStatus.REJECTED else None
     )
-    item.reviewed_at = datetime.now(timezone.utc).replace(tzinfo=None)
+    item.reviewed_at = (
+        None
+        if status == ReferralItemStatus.PENDING_REVIEW
+        else datetime.now(timezone.utc).replace(tzinfo=None)
+    )
     await db.commit()
     await db.refresh(item)
     return item

@@ -6,9 +6,12 @@ import { REFERRAL_REQUESTS } from "@/common/constants/Routes";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { useState } from "react";
 import { Check, X } from "lucide-react";
+import { isAxiosError } from "axios";
 import {
   REFERRAL_DATA_KEY,
+  useInventoryHolds,
   useReferralData,
+  useReviewReferralItems,
 } from "@/app/client-referrals/hooks";
 import {
   RejectReferralDialog,
@@ -20,8 +23,14 @@ import {
   ReferralRequestHeader,
   RequestedItemsSection,
   ReferralDetails,
+  ReviewPendingItemsDialog,
 } from "@/app/client-referrals/[id]/components";
 import { toReferralRequest } from "@/app/client-referrals/[id]/data/referral";
+import {
+  inventoryIdsOf,
+  toReviewItems,
+} from "@/app/client-referrals/[id]/data/reviewItems";
+import { REFERRAL_STATUS } from "@/common/constants/referrals";
 import { formatDate } from "@/app/client-referrals/utils";
 import {
   Button,
@@ -34,7 +43,9 @@ import {
 export default function ReferralRequestPage() {
   const { id } = useParams<{ id: string }>();
   const queryClient = useQueryClient();
-  const [dialog, setDialog] = useState<"reject" | "waitlist" | null>(null);
+  const [dialog, setDialog] = useState<"reject" | "waitlist" | "review" | null>(
+    null
+  );
   const { data, isPending, error, refetch } = useReferralData();
   const clients = data?.clients ?? [];
   const agents = data?.agents ?? [];
@@ -49,6 +60,23 @@ export default function ReferralRequestPage() {
   const request = referral
     ? toReferralRequest(referral, data?.inventory ?? [])
     : undefined;
+  const review = useReviewReferralItems(id);
+  const holds = useInventoryHolds(
+    referral ? inventoryIdsOf(referral) : [],
+    id,
+    dialog === "review"
+  );
+  const reviewItems = referral
+    ? toReviewItems(
+        referral,
+        data?.inventory ?? [],
+        holds.data ?? {},
+        data?.referrals ?? [],
+        clients
+      )
+    : [];
+  // Items can't be reviewed on a declined referral until it is reopened.
+  const canReview = referral?.status !== REFERRAL_STATUS.DECLINED;
 
   if (!request || !referral)
     return (
@@ -156,10 +184,28 @@ export default function ReferralRequestPage() {
             />
           </TabsContent>
           <TabsContent value="requested-items">
-            <RequestedItemsSection
-              items={request.items}
-              isNew={request.isNew}
-            />
+            <div className="flex flex-col gap-md">
+              {review.isError && (
+                <p
+                  role="alert"
+                  className="text-paragraph-small text-destructive"
+                >
+                  {reviewErrorMessage(review.error)}
+                </p>
+              )}
+              <RequestedItemsSection
+                items={request.items}
+                isNew={request.isNew}
+                onReview={
+                  canReview
+                    ? () => {
+                        review.reset();
+                        setDialog("review");
+                      }
+                    : undefined
+                }
+              />
+            </div>
           </TabsContent>
         </Tabs>
       </main>
@@ -179,6 +225,23 @@ export default function ReferralRequestPage() {
               rejectionDetails: details,
             });
           }}
+        />
+      )}
+      {dialog === "review" && (
+        <ReviewPendingItemsDialog
+          open
+          items={reviewItems}
+          isSubmitting={review.isPending}
+          onOpenChange={(open) => {
+            if (!open && !review.isPending) setDialog(null);
+          }}
+          onConfirm={(result) =>
+            review.mutate(result, {
+              // On failure too: some units may already have changed, so the
+              // dialog's counts no longer match. The error shows on the page.
+              onSettled: () => setDialog(null),
+            })
+          }
         />
       )}
       {dialog === "waitlist" && (
@@ -202,6 +265,13 @@ export default function ReferralRequestPage() {
       )}
     </div>
   );
+}
+
+function reviewErrorMessage(error: Error) {
+  const detail = isAxiosError(error) ? error.response?.data?.detail : null;
+  return `Some item changes couldn't be saved${
+    typeof detail === "string" ? `: ${detail}` : "."
+  } Review the items again to see what changed.`;
 }
 
 function ReferralSectionTabs() {

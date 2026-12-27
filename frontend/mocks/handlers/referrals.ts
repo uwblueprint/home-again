@@ -44,4 +44,27 @@ export const referralsHandlers = [
   http.delete(`${BASE}/referrals/:id`, () => {
     return new HttpResponse(null, { status: 204 });
   }),
+
+  // Item review: approve / reject / unapprove one unit.
+  http.post(`${BASE}/referrals/:id/items/:itemId/:action`, ({ params }) => {
+    const status = {
+      approve: "APPROVED",
+      reject: "REJECTED",
+      unapprove: "PENDING_REVIEW",
+    }[params.action as string];
+    if (!status) return new HttpResponse(null, { status: 404 });
+    return HttpResponse.json({
+      id: params.itemId,
+      referral_id: params.id,
+      status,
+    });
+  }),
+
+  // Held units per inventory type; the fixtures hold nothing.
+  http.get(`${BASE}/inventory/holds`, ({ request }) => {
+    const ids = new URL(request.url).searchParams.getAll("inventory_ids");
+    return HttpResponse.json(
+      Object.fromEntries(ids.map((id) => [id, { held: 0, holds: [] }]))
+    );
+  }),
 ];

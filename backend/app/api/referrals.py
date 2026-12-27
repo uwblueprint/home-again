@@ -129,6 +129,4 @@ async def unapprove_item(
             status_code=status.HTTP_400_BAD_REQUEST,
             detail="Only approved items can be unapproved.",
         )
-    return await _review_item(
-        db, referral, item_id, ReferralItemStatus.PENDING_REVIEW
-    )
+    return await _review_item(db, referral, item_id, ReferralItemStatus.PENDING_REVIEW)
